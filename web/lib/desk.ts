@@ -94,6 +94,16 @@ export function safeLink(url: string | null | undefined): string | null {
   }
 }
 
+/** The one-time token in a pasted sign-in link. Mail apps can wrap the link in one of their own. */
+export function tokenOf(pasted: string, authHost: string, wrapped = false): string | null {
+  const url = safeLink(pasted.trim());
+  if (!url) return null;
+  const { host, pathname, searchParams } = new URL(url);
+  if (host === authHost && pathname === "/auth/v1/verify") return searchParams.get("token");
+  const inner = searchParams.get("q") ?? searchParams.get("url");
+  return inner && !wrapped ? tokenOf(inner, authHost, true) : null;
+}
+
 export function recordLink(caseLink: string | undefined, recordId: string | null): string | null {
   const base = safeLink(caseLink);
   return base && recordId ? `${new URL(base).origin}/${recordId}` : null;

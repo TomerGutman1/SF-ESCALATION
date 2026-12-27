@@ -166,7 +166,7 @@ Each step ends with a check. The next step starts only after the check passes.
 ## Decided in step 7
 
 - **Hosting:** the screen is a static Next.js site on GitHub Pages. It needs no server, because the browser talks to Supabase and the database checks every permission.
-- **Sign-in:** a link by email. The free Supabase mailer writes only to members of the Supabase team, so another approver needs an own mail service or a place in that team.
+- **Sign-in:** a link by email. The free Supabase mailer writes only to members of the Supabase team, so another approver needs an own mail service or a place in that team. A mail app can open the link in another browser than the one with the desk, and the sign-in is saved only there. So the page also takes a pasted link.
 - **Decisions are final,** so approve and reject each ask once more.
 - **Facts above the brief** (deadline, revenue, customer) come from the tool results, not from the model.
 - **Writing after an approval** happened when the run was resumed by hand. See "Automatic runs" for the change.

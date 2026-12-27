@@ -2,6 +2,7 @@
 
 import { createClient, type Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
+import { tokenOf } from "../lib/desk";
 
 export const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
 
@@ -48,7 +49,8 @@ function SignIn() {
     return (
       <section className="card">
         <h1>Check your email</h1>
-        <p>We sent a sign-in link to <strong>{email}</strong>. Open it on this device.</p>
+        <p>We sent a sign-in link to <strong>{email}</strong>. Open it here, or copy it and paste it below.</p>
+        <PasteLink />
         <button className="quiet" onClick={() => setState("idle")}>Use another address</button>
       </section>
     );
@@ -63,6 +65,36 @@ function SignIn() {
         <button className="primary" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send me a link"}</button>
       </form>
       {error && <p role="alert" className="error">The link was not sent: {error}</p>}
+      <details>
+        <summary>I have a link already</summary>
+        <PasteLink />
+      </details>
     </section>
+  );
+}
+
+/** A mail app can open the link in another browser, and the sign-in is then saved there. A pasted link signs in here. */
+function PasteLink() {
+  const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function use(event: React.FormEvent) {
+    event.preventDefault();
+    const token = tokenOf(link, new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).host);
+    if (!token) return setError("This is not a sign-in link. Hold the link in the email and choose Copy.");
+    setBusy(true);
+    const { error: failure } = await supabase.auth.verifyOtp({ token_hash: token, type: "email" });
+    setError(failure ? `The link did not work: ${failure.message}. A link works once.` : null);
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={use}>
+      <label htmlFor="link">Sign-in link from the email</label>
+      <input id="link" type="url" autoComplete="off" required value={link} onChange={(e) => setLink(e.target.value)} />
+      <button className="primary" disabled={busy}>{busy ? "Signing in…" : "Sign in here"}</button>
+      {error && <p role="alert" className="error">{error}</p>}
+    </form>
   );
 }
