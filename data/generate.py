@@ -153,3 +153,24 @@ def build():
         "cases": solved_cases(accounts, causes, rng) + open_cases(accounts, rng),
         "articles": articles(causes),
     }
+
+
+def search_documents(data):
+    """Texts for the search index: solved cases and articles. Open cases are left out."""
+    documents = [
+        {
+            "id": case["id"],
+            "kind": "case",
+            "title": case["subject"],
+            "area": case["area"],
+            "body": "\n".join([case["description"], case["comments"][0], case["resolution"]]),
+        }
+        for case in data["cases"]
+        if case["resolution"]
+    ]
+    return documents + [{**article, "kind": "article"} for article in data["articles"]]
+
+
+if __name__ == "__main__":
+    text = json.dumps(search_documents(build()), indent=1, ensure_ascii=False)
+    (HERE / "search_documents.json").write_text(text + "\n", encoding="utf-8")

@@ -49,6 +49,13 @@ class SampleDataTest(unittest.TestCase):
                 due = generate.datetime.fromisoformat(case["response_due"])
                 self.assertEqual((due - start).total_seconds(), hours * 3600)
 
+    def test_search_documents_are_current_and_hold_no_open_case(self):
+        documents = generate.search_documents(self.data)
+        open_ids = {c["id"] for c in self.data["cases"] if c["escalated"]}
+        self.assertEqual(len(documents), 140)
+        self.assertFalse(open_ids & {d["id"] for d in documents})
+        self.assertEqual(documents, generate.read("search_documents.json"))
+
 
 if __name__ == "__main__":
     unittest.main()

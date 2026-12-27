@@ -1,0 +1,982 @@
+[
+ {
+  "id": "CASE-001",
+  "kind": "case",
+  "title": "All sync jobs fail since our certificate renewal",
+  "area": "Security",
+  "body": "Every job against the rights database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for rights.merrowby.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on rights.merrowby.example, then rerun the failed jobs."
+ },
+ {
+  "id": "CASE-002",
+  "kind": "case",
+  "title": "Gateway refuses our new certificate",
+  "area": "Gateway",
+  "body": "The gateway will not talk to the measurement database since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for measure.lumenor.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+ },
+ {
+  "id": "CASE-003",
+  "kind": "case",
+  "title": "Random authentication failures from the gateway",
+  "area": "Gateway",
+  "body": "Authentication from the gateway fails for part of the day and recovers by itself.\nSupport: Gateway log: `token rejected: iat is in the future`. The host clock is 833 seconds ahead and time sync is off.\nCause: Tokens are rejected because the gateway clock has drifted. Fix: Turn on NTP on the gateway host and restart the gateway once the clock is right."
+ },
+ {
+  "id": "CASE-004",
+  "kind": "case",
+  "title": "CRM connector disconnected overnight",
+  "area": "Connectors",
+  "body": "The the ERP connector shows Disconnected and no data arrives.\nSupport: Connector log: `invalid_grant: refresh token revoked`. The user who authorised the connector had a password reset the same day.\nCause: Connector stops after the connecting user's password is reset. Fix: Authorise the connector again with a dedicated service account, so that a personal password reset cannot revoke it."
+ },
+ {
+  "id": "CASE-005",
+  "kind": "case",
+  "title": "Invoices no longer sync, contacts still do",
+  "area": "Connectors",
+  "body": "One object from the ERP stopped syncing after we accepted a connector update. The rest still work.\nSupport: Connector log: `403 insufficient_scope`, missing `invoices.read`. Connector version 7 added this scope.\nCause: Connector gets 403 after an update because a new permission was not granted. Fix: Have an administrator of the ERP approve the new `invoices.read` scope, then resume the job."
+ },
+ {
+  "id": "CASE-006",
+  "kind": "case",
+  "title": "Nobody can log in with SSO",
+  "area": "Single sign-on",
+  "body": "All users get an error page after signing in with our identity provider.\nSupport: Audit log: `SAML response signature invalid`. The identity provider switched to a new signing certificate that day.\nCause: Nobody can sign in after the identity provider rotated its signing certificate. Fix: Upload the identity provider's new signing certificate under Settings, Single sign-on."
+ },
+ {
+  "id": "CASE-007",
+  "kind": "case",
+  "title": "Some users get User not found with SSO",
+  "area": "Single sign-on",
+  "body": "Part of our staff cannot sign in and gets a message that the user was not found.\nSupport: Audit log: `no user matches NameID`. The failing users arrive with the new email domain, and their profiles hold the old one.\nCause: Some users cannot sign in after an email domain change. Fix: Update the email addresses of the affected users to the new domain with the bulk user import."
+ },
+ {
+  "id": "CASE-008",
+  "kind": "case",
+  "title": "Users were deactivated without warning",
+  "area": "Single sign-on",
+  "body": "A complete team lost access. Their accounts are marked inactive.\nSupport: Provisioning log: `deactivate` requests from the identity provider. The team's group is no longer in the SCIM assignment.\nCause: Users are deactivated because their group left the provisioning scope. Fix: Add the group back to the SCIM assignment in the identity provider and run a full provisioning cycle."
+ },
+ {
+  "id": "CASE-009",
+  "kind": "case",
+  "title": "Sync is hours behind",
+  "area": "Sync engine",
+  "body": "Jobs that took minutes now take hours. Nothing fails outright.\nSupport: Job log: repeated `429 Too Many Requests`, limit 600 requests a minute. A full resync of the usage database runs at the same time.\nCause: Jobs slow down because a full resync uses up the API rate limit. Fix: Pause the full resync, let the regular jobs catch up, and run the resync at night with the throttle set to 200 requests a minute."
+ },
+ {
+  "id": "CASE-010",
+  "kind": "case",
+  "title": "Every second sync run is skipped",
+  "area": "Sync engine",
+  "body": "The schedule says every 5 minutes, but many runs never start.\nSupport: Job log: `skipped: lock held by previous run`. Each run now takes 416 seconds, longer than the 5 minute interval.\nCause: Scheduled runs are skipped because the previous run still holds the lock. Fix: Raise the schedule interval to 15 minutes or split the job by object, so that a run ends before the next one starts."
+ },
+ {
+  "id": "CASE-011",
+  "kind": "case",
+  "title": "Order sync fails after ERP update",
+  "area": "Sync engine",
+  "body": "The nightly job from the policy system fails since an upgrade on our side.\nSupport: Job log: `unknown field cust_ref in mapping`. The column was renamed to `customer_ref` in the policy system.\nCause: Job fails after a column was renamed in the source system. Fix: Refresh the source schema and map `customer_ref` in place of `cust_ref`."
+ },
+ {
+  "id": "CASE-012",
+  "kind": "case",
+  "title": "Totals differ by small amounts",
+  "area": "Sync engine",
+  "body": "Invoice totals in the target differ from the measurement database by a few cents.\nSupport: Source value 1204.3375 arrives as 1204.33. The engine cuts values to two decimals in version 4.7 and later.\nCause: Amounts lose decimals in the target system. Fix: Known defect TG-412. Until it is fixed, sync amounts as text and convert them in the target."
+ },
+ {
+  "id": "CASE-013",
+  "kind": "case",
+  "title": "Records missing after the clock change",
+  "area": "Sync engine",
+  "body": "Orders changed during one hour at the end of October never reached the target.\nSupport: The job cursor jumps from 02:59 to 02:00 local time on the night of the clock change. The missing records fall in that hour.\nCause: One hour of changes is missing after the clock change. Fix: Known defect TG-398. Set the cursor back to before the clock change and rerun, then switch the job to a UTC cursor."
+ },
+ {
+  "id": "CASE-014",
+  "kind": "case",
+  "title": "API returns only 10,000 records",
+  "area": "API",
+  "body": "Our script reads all records through your API but always ends at the same number.\nSupport: The response at record 10,000 has an empty `next_page` although `total` is higher. Seen with API version 4.8.\nCause: API lists stop at 10,000 records. Fix: Known defect TG-431. Until it is fixed, read the data in date ranges with fewer than 10,000 records each."
+ },
+ {
+  "id": "CASE-015",
+  "kind": "case",
+  "title": "Duplicate orders created through the API",
+  "area": "API",
+  "body": "Some orders that we send through the API exist twice.\nSupport: API log: two POST requests with the same body 734 seconds apart and no `Idempotency-Key` header.\nCause: Duplicate records are created when a client retries a request. Fix: Send an `Idempotency-Key` header with every POST request, and remove the duplicates with the merge tool."
+ },
+ {
+  "id": "CASE-016",
+  "kind": "case",
+  "title": "Our endpoint refuses all webhooks",
+  "area": "Webhooks",
+  "body": "Our endpoint answers 401 to every webhook since yesterday.\nSupport: Delivery log: 401 from erp.drayfield.example for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
+ },
+ {
+  "id": "CASE-017",
+  "kind": "case",
+  "title": "Webhooks stopped arriving",
+  "area": "Webhooks",
+  "body": "We get no webhooks at all. The subscription shows Disabled.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to wms.halden.example, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
+ },
+ {
+  "id": "CASE-018",
+  "kind": "case",
+  "title": "Order status jumps back to an old value",
+  "area": "Webhooks",
+  "body": "Records in our system sometimes go back to an earlier status.\nSupport: Delivery log: event sequence 1182 was delivered after 1183 for the same record. The receiver ignores `sequence`.\nCause: Records show old values because events arrive out of order. Fix: Compare the `sequence` field and drop events that are older than the last one stored."
+ },
+ {
+  "id": "CASE-019",
+  "kind": "case",
+  "title": "Gateway restarts several times a day",
+  "area": "Gateway",
+  "body": "The gateway service restarts on its own and running jobs fail.\nSupport: Gateway log: `OutOfMemoryError` while reading a file of 392 MB. The heap is at the default 512 MB, gateway version 5.2.\nCause: Gateway restarts because it runs out of memory on large files. Fix: Set `heap_mb: 2048` in `gateway.yaml` and restart. Defect TG-405 tracks the high memory use in version 5.2."
+ },
+ {
+  "id": "CASE-020",
+  "kind": "case",
+  "title": "Gateway cannot connect to the cloud",
+  "area": "Gateway",
+  "body": "Our gateway shows Offline. The server and the network are fine.\nSupport: Gateway log: `protocol v1 no longer accepted`. The installed gateway is version 3.9.\nCause: An old gateway cannot connect because protocol version 1 was retired. Fix: Upgrade the gateway to version 5. Version 3 only speaks protocol version 1, which was retired."
+ },
+ {
+  "id": "CASE-021",
+  "kind": "case",
+  "title": "Connection timeouts to our database",
+  "area": "Network",
+  "body": "Part of the runs against the stock system time out and part of them work.\nSupport: Job log: `connect timeout` only from 203.0.113.40 and 203.0.113.41. The customer firewall allows only the older addresses.\nCause: Connections time out because new outgoing addresses are not on the allowlist. Fix: Add 203.0.113.40 and 203.0.113.41 to the firewall allowlist."
+ },
+ {
+  "id": "CASE-022",
+  "kind": "case",
+  "title": "Gateway connects to the wrong server",
+  "area": "Network",
+  "body": "The gateway cannot reach the trial system since our network team made changes.\nSupport: On the gateway host, trials.kestvale.example resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
+ },
+ {
+  "id": "CASE-023",
+  "kind": "case",
+  "title": "Report export never finishes",
+  "area": "Reports",
+  "body": "The export of our yearly report fails each time. Small reports work.\nSupport: Export log: `cancelled after 900 s` at 1.633 million rows. Exports are limited to 500,000 rows.\nCause: Large exports stop after 15 minutes. Fix: Split the export by month or use the scheduled bulk export, which has no row limit."
+ },
+ {
+  "id": "CASE-024",
+  "kind": "case",
+  "title": "Broken characters in CSV export",
+  "area": "Reports",
+  "body": "Names with accents show strange characters in the exported file.\nSupport: The file is valid UTF-8 without a byte order mark. The spreadsheet opens it as Windows-1252.\nCause: Special characters look wrong when a CSV file is opened in a spreadsheet. Fix: Turn on `Add byte order mark` in the export settings, or import the file as UTF-8."
+ },
+ {
+  "id": "CASE-025",
+  "kind": "case",
+  "title": "All jobs are paused",
+  "area": "Billing",
+  "body": "Every job shows Paused and the Resume button does nothing.\nSupport: Usage page: 100% of the monthly row quota used. Jobs are paused with the reason `quota_exceeded`.\nCause: All jobs pause because the monthly row quota is used up. Fix: Raise the plan or buy extra rows. Jobs resume by themselves within 10 minutes."
+ },
+ {
+  "id": "CASE-026",
+  "kind": "case",
+  "title": "TLS errors on every connection to our ERP",
+  "area": "Security",
+  "body": "Connections to the trial system fail during the TLS handshake. Browsers open the same address without a warning.\nSupport: Connector log: `unable to get local issuer certificate` for trials.kestvale.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on trials.kestvale.example, then rerun the failed jobs."
+ },
+ {
+  "id": "CASE-027",
+  "kind": "case",
+  "title": "Gateway offline to ERP after certificate change",
+  "area": "Gateway",
+  "body": "Only the on-premises gateway fails. Cloud connectors reach the policy system with the same certificate.\nSupport: Gateway log: `pinned fingerprint mismatch` for policy.quillon.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+ },
+ {
+  "id": "CASE-028",
+  "kind": "case",
+  "title": "Gateway login works, then fails again",
+  "area": "Gateway",
+  "body": "The gateway gets 401 answers although the credentials did not change.\nSupport: Gateway log: `token rejected: iat is in the future`. The host clock is 801 seconds ahead and time sync is off.\nCause: Tokens are rejected because the gateway clock has drifted. Fix: Turn on NTP on the gateway host and restart the gateway once the clock is right."
+ },
+ {
+  "id": "CASE-029",
+  "kind": "case",
+  "title": "Connector asks to be authorised again",
+  "area": "Connectors",
+  "body": "All the stock system jobs fail at the first step. Other connectors are fine.\nSupport: Connector log: `invalid_grant: refresh token revoked`. The user who authorised the connector had a password reset the same day.\nCause: Connector stops after the connecting user's password is reset. Fix: Authorise the connector again with a dedicated service account, so that a personal password reset cannot revoke it."
+ },
+ {
+  "id": "CASE-030",
+  "kind": "case",
+  "title": "403 errors on one object after connector update",
+  "area": "Connectors",
+  "body": "We see permission errors for a single data type in the production system.\nSupport: Connector log: `403 insufficient_scope`, missing `invoices.read`. Connector version 7 added this scope.\nCause: Connector gets 403 after an update because a new permission was not granted. Fix: Have an administrator of the production system approve the new `invoices.read` scope, then resume the job."
+ },
+ {
+  "id": "CASE-031",
+  "kind": "case",
+  "title": "SSO broken for the whole company",
+  "area": "Single sign-on",
+  "body": "Single sign-on stopped for everyone at the same moment. Password login for administrators works.\nSupport: Audit log: `SAML response signature invalid`. The identity provider switched to a new signing certificate that day.\nCause: Nobody can sign in after the identity provider rotated its signing certificate. Fix: Upload the identity provider's new signing certificate under Settings, Single sign-on."
+ },
+ {
+  "id": "CASE-032",
+  "kind": "case",
+  "title": "SSO works for some staff only",
+  "area": "Single sign-on",
+  "body": "New and renamed staff cannot log in. Everyone else can.\nSupport: Audit log: `no user matches NameID`. The failing users arrive with the new email domain, and their profiles hold the old one.\nCause: Some users cannot sign in after an email domain change. Fix: Update the email addresses of the affected users to the new domain with the bulk user import."
+ },
+ {
+  "id": "CASE-033",
+  "kind": "case",
+  "title": "A whole team lost access",
+  "area": "Single sign-on",
+  "body": "Accounts are switched off again a few minutes after we reactivate them.\nSupport: Provisioning log: `deactivate` requests from the identity provider. The team's group is no longer in the SCIM assignment.\nCause: Users are deactivated because their group left the provisioning scope. Fix: Add the group back to the SCIM assignment in the identity provider and run a full provisioning cycle."
+ },
+ {
+  "id": "CASE-034",
+  "kind": "case",
+  "title": "Jobs very slow since the weekend",
+  "area": "Sync engine",
+  "body": "Data arrives late in every job since we started a full resync.\nSupport: Job log: repeated `429 Too Many Requests`, limit 600 requests a minute. A full resync of the asset system runs at the same time.\nCause: Jobs slow down because a full resync uses up the API rate limit. Fix: Pause the full resync, let the regular jobs catch up, and run the resync at night with the throttle set to 200 requests a minute."
+ },
+ {
+  "id": "CASE-035",
+  "kind": "case",
+  "title": "Scheduled jobs do not start",
+  "area": "Sync engine",
+  "body": "Runs are marked Skipped although nothing changed on our side.\nSupport: Job log: `skipped: lock held by previous run`. Each run now takes 390 seconds, longer than the 5 minute interval.\nCause: Scheduled runs are skipped because the previous run still holds the lock. Fix: Raise the schedule interval to 15 minutes or split the job by object, so that a run ends before the next one starts."
+ },
+ {
+  "id": "CASE-036",
+  "kind": "case",
+  "title": "Mapping error in nightly job",
+  "area": "Sync engine",
+  "body": "One job stops at the mapping step. The connection itself is fine.\nSupport: Job log: `unknown field cust_ref in mapping`. The column was renamed to `customer_ref` in the asset system.\nCause: Job fails after a column was renamed in the source system. Fix: Refresh the source schema and map `customer_ref` in place of `cust_ref`."
+ },
+ {
+  "id": "CASE-037",
+  "kind": "case",
+  "title": "Rounding differences in synced invoices",
+  "area": "Sync engine",
+  "body": "Our finance team finds small differences in many synced amounts.\nSupport: Source value 1204.3375 arrives as 1204.33. The engine cuts values to two decimals in version 4.7 and later.\nCause: Amounts lose decimals in the target system. Fix: Known defect TG-412. Until it is fixed, sync amounts as text and convert them in the target."
+ },
+ {
+  "id": "CASE-038",
+  "kind": "case",
+  "title": "One hour of orders never arrived",
+  "area": "Sync engine",
+  "body": "A small block of records is missing. All of them were changed in the same night.\nSupport: The job cursor jumps from 02:59 to 02:00 local time on the night of the clock change. The missing records fall in that hour.\nCause: One hour of changes is missing after the clock change. Fix: Known defect TG-398. Set the cursor back to before the clock change and rerun, then switch the job to a UTC cursor."
+ },
+ {
+  "id": "CASE-039",
+  "kind": "case",
+  "title": "Export through the API is incomplete",
+  "area": "API",
+  "body": "The API gives fewer records than the dashboard shows.\nSupport: The response at record 10,000 has an empty `next_page` although `total` is higher. Seen with API version 4.8.\nCause: API lists stop at 10,000 records. Fix: Known defect TG-431. Until it is fixed, read the data in date ranges with fewer than 10,000 records each."
+ },
+ {
+  "id": "CASE-040",
+  "kind": "case",
+  "title": "Same order appears twice",
+  "area": "API",
+  "body": "After a short network problem we found many duplicates.\nSupport: API log: two POST requests with the same body 628 seconds apart and no `Idempotency-Key` header.\nCause: Duplicate records are created when a client retries a request. Fix: Send an `Idempotency-Key` header with every POST request, and remove the duplicates with the merge tool."
+ },
+ {
+  "id": "CASE-041",
+  "kind": "case",
+  "title": "Webhook signature check fails",
+  "area": "Webhooks",
+  "body": "The signature we compute no longer matches the one in the header.\nSupport: Delivery log: 401 from crm.velmora.example for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
+ },
+ {
+  "id": "CASE-042",
+  "kind": "case",
+  "title": "Webhook subscription is disabled",
+  "area": "Webhooks",
+  "body": "Events stopped after a busy day. We did not change the endpoint.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to lims.corvane.example, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
+ },
+ {
+  "id": "CASE-043",
+  "kind": "case",
+  "title": "Webhook updates overwrite newer data",
+  "area": "Webhooks",
+  "body": "Two quick changes to a record leave us with the first value.\nSupport: Delivery log: event sequence 1182 was delivered after 1183 for the same record. The receiver ignores `sequence`.\nCause: Records show old values because events arrive out of order. Fix: Compare the `sequence` field and drop events that are older than the last one stored."
+ },
+ {
+  "id": "CASE-044",
+  "kind": "case",
+  "title": "Large file transfer kills the gateway",
+  "area": "Gateway",
+  "body": "Transfers of big files stop halfway and the gateway shows a restart.\nSupport: Gateway log: `OutOfMemoryError` while reading a file of 372 MB. The heap is at the default 512 MB, gateway version 5.2.\nCause: Gateway restarts because it runs out of memory on large files. Fix: Set `heap_mb: 2048` in `gateway.yaml` and restart. Defect TG-405 tracks the high memory use in version 5.2."
+ },
+ {
+  "id": "CASE-045",
+  "kind": "case",
+  "title": "Gateway offline since the first of the month",
+  "area": "Gateway",
+  "body": "The gateway stopped connecting on the first day of the month and never came back.\nSupport: Gateway log: `protocol v1 no longer accepted`. The installed gateway is version 3.9.\nCause: An old gateway cannot connect because protocol version 1 was retired. Fix: Upgrade the gateway to version 5. Version 3 only speaks protocol version 1, which was retired."
+ },
+ {
+  "id": "CASE-046",
+  "kind": "case",
+  "title": "Some sync runs time out",
+  "area": "Network",
+  "body": "Since your maintenance, connections to the customs database fail about half of the time.\nSupport: Job log: `connect timeout` only from 203.0.113.40 and 203.0.113.41. The customer firewall allows only the older addresses.\nCause: Connections time out because new outgoing addresses are not on the allowlist. Fix: Add 203.0.113.40 and 203.0.113.41 to the firewall allowlist."
+ },
+ {
+  "id": "CASE-047",
+  "kind": "case",
+  "title": "ERP not reachable after network change",
+  "area": "Network",
+  "body": "Connections from the gateway to the policy system are refused. From other machines they work.\nSupport: On the gateway host, policy.quillon.example resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
+ },
+ {
+  "id": "CASE-048",
+  "kind": "case",
+  "title": "Export fails for the yearly report",
+  "area": "Reports",
+  "body": "We wait a long time for an export and then get a general error.\nSupport: Export log: `cancelled after 900 s` at 1.458 million rows. Exports are limited to 500,000 rows.\nCause: Large exports stop after 15 minutes. Fix: Split the export by month or use the scheduled bulk export, which has no row limit."
+ },
+ {
+  "id": "CASE-049",
+  "kind": "case",
+  "title": "Customer names are garbled in the export",
+  "area": "Reports",
+  "body": "The dashboard shows names correctly, but the CSV file does not.\nSupport: The file is valid UTF-8 without a byte order mark. The spreadsheet opens it as Windows-1252.\nCause: Special characters look wrong when a CSV file is opened in a spreadsheet. Fix: Turn on `Add byte order mark` in the export settings, or import the file as UTF-8."
+ },
+ {
+  "id": "CASE-050",
+  "kind": "case",
+  "title": "Sync stopped and cannot be resumed",
+  "area": "Billing",
+  "body": "All syncs stopped at the same time. There are no error messages.\nSupport: Usage page: 100% of the monthly row quota used. Jobs are paused with the reason `quota_exceeded`.\nCause: All jobs pause because the monthly row quota is used up. Fix: Raise the plan or buy extra rows. Jobs resume by themselves within 10 minutes."
+ },
+ {
+  "id": "CASE-051",
+  "kind": "case",
+  "title": "TLS errors on every connection to our ERP",
+  "area": "Security",
+  "body": "Every job against the usage database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for usage.sundrel.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on usage.sundrel.example, then rerun the failed jobs."
+ },
+ {
+  "id": "CASE-052",
+  "kind": "case",
+  "title": "Gateway offline to ERP after certificate change",
+  "area": "Gateway",
+  "body": "The gateway will not talk to the ordering system since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for orders.brightwater.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+ },
+ {
+  "id": "CASE-053",
+  "kind": "case",
+  "title": "Gateway login works, then fails again",
+  "area": "Gateway",
+  "body": "Authentication from the gateway fails for part of the day and recovers by itself.\nSupport: Gateway log: `token rejected: iat is in the future`. The host clock is 462 seconds ahead and time sync is off.\nCause: Tokens are rejected because the gateway clock has drifted. Fix: Turn on NTP on the gateway host and restart the gateway once the clock is right."
+ },
+ {
+  "id": "CASE-054",
+  "kind": "case",
+  "title": "Connector asks to be authorised again",
+  "area": "Connectors",
+  "body": "The the production system connector shows Disconnected and no data arrives.\nSupport: Connector log: `invalid_grant: refresh token revoked`. The user who authorised the connector had a password reset the same day.\nCause: Connector stops after the connecting user's password is reset. Fix: Authorise the connector again with a dedicated service account, so that a personal password reset cannot revoke it."
+ },
+ {
+  "id": "CASE-055",
+  "kind": "case",
+  "title": "403 errors on one object after connector update",
+  "area": "Connectors",
+  "body": "One object from the rights database stopped syncing after we accepted a connector update. The rest still work.\nSupport: Connector log: `403 insufficient_scope`, missing `invoices.read`. Connector version 7 added this scope.\nCause: Connector gets 403 after an update because a new permission was not granted. Fix: Have an administrator of the rights database approve the new `invoices.read` scope, then resume the job."
+ },
+ {
+  "id": "CASE-056",
+  "kind": "case",
+  "title": "SSO broken for the whole company",
+  "area": "Single sign-on",
+  "body": "All users get an error page after signing in with our identity provider.\nSupport: Audit log: `SAML response signature invalid`. The identity provider switched to a new signing certificate that day.\nCause: Nobody can sign in after the identity provider rotated its signing certificate. Fix: Upload the identity provider's new signing certificate under Settings, Single sign-on."
+ },
+ {
+  "id": "CASE-057",
+  "kind": "case",
+  "title": "SSO works for some staff only",
+  "area": "Single sign-on",
+  "body": "Part of our staff cannot sign in and gets a message that the user was not found.\nSupport: Audit log: `no user matches NameID`. The failing users arrive with the new email domain, and their profiles hold the old one.\nCause: Some users cannot sign in after an email domain change. Fix: Update the email addresses of the affected users to the new domain with the bulk user import."
+ },
+ {
+  "id": "CASE-058",
+  "kind": "case",
+  "title": "A whole team lost access",
+  "area": "Single sign-on",
+  "body": "A complete team lost access. Their accounts are marked inactive.\nSupport: Provisioning log: `deactivate` requests from the identity provider. The team's group is no longer in the SCIM assignment.\nCause: Users are deactivated because their group left the provisioning scope. Fix: Add the group back to the SCIM assignment in the identity provider and run a full provisioning cycle."
+ },
+ {
+  "id": "CASE-059",
+  "kind": "case",
+  "title": "Jobs very slow since the weekend",
+  "area": "Sync engine",
+  "body": "Jobs that took minutes now take hours. Nothing fails outright.\nSupport: Job log: repeated `429 Too Many Requests`, limit 600 requests a minute. A full resync of the stock system runs at the same time.\nCause: Jobs slow down because a full resync uses up the API rate limit. Fix: Pause the full resync, let the regular jobs catch up, and run the resync at night with the throttle set to 200 requests a minute."
+ },
+ {
+  "id": "CASE-060",
+  "kind": "case",
+  "title": "Scheduled jobs do not start",
+  "area": "Sync engine",
+  "body": "The schedule says every 5 minutes, but many runs never start.\nSupport: Job log: `skipped: lock held by previous run`. Each run now takes 769 seconds, longer than the 5 minute interval.\nCause: Scheduled runs are skipped because the previous run still holds the lock. Fix: Raise the schedule interval to 15 minutes or split the job by object, so that a run ends before the next one starts."
+ },
+ {
+  "id": "CASE-061",
+  "kind": "case",
+  "title": "Mapping error in nightly job",
+  "area": "Sync engine",
+  "body": "The nightly job from the rights database fails since an upgrade on our side.\nSupport: Job log: `unknown field cust_ref in mapping`. The column was renamed to `customer_ref` in the rights database.\nCause: Job fails after a column was renamed in the source system. Fix: Refresh the source schema and map `customer_ref` in place of `cust_ref`."
+ },
+ {
+  "id": "CASE-062",
+  "kind": "case",
+  "title": "Rounding differences in synced invoices",
+  "area": "Sync engine",
+  "body": "Invoice totals in the target differ from the policy system by a few cents.\nSupport: Source value 1204.3375 arrives as 1204.33. The engine cuts values to two decimals in version 4.7 and later.\nCause: Amounts lose decimals in the target system. Fix: Known defect TG-412. Until it is fixed, sync amounts as text and convert them in the target."
+ },
+ {
+  "id": "CASE-063",
+  "kind": "case",
+  "title": "One hour of orders never arrived",
+  "area": "Sync engine",
+  "body": "Orders changed during one hour at the end of October never reached the target.\nSupport: The job cursor jumps from 02:59 to 02:00 local time on the night of the clock change. The missing records fall in that hour.\nCause: One hour of changes is missing after the clock change. Fix: Known defect TG-398. Set the cursor back to before the clock change and rerun, then switch the job to a UTC cursor."
+ },
+ {
+  "id": "CASE-064",
+  "kind": "case",
+  "title": "Export through the API is incomplete",
+  "area": "API",
+  "body": "Our script reads all records through your API but always ends at the same number.\nSupport: The response at record 10,000 has an empty `next_page` although `total` is higher. Seen with API version 4.8.\nCause: API lists stop at 10,000 records. Fix: Known defect TG-431. Until it is fixed, read the data in date ranges with fewer than 10,000 records each."
+ },
+ {
+  "id": "CASE-065",
+  "kind": "case",
+  "title": "Same order appears twice",
+  "area": "API",
+  "body": "Some orders that we send through the API exist twice.\nSupport: API log: two POST requests with the same body 834 seconds apart and no `Idempotency-Key` header.\nCause: Duplicate records are created when a client retries a request. Fix: Send an `Idempotency-Key` header with every POST request, and remove the duplicates with the merge tool."
+ },
+ {
+  "id": "CASE-066",
+  "kind": "case",
+  "title": "Webhook signature check fails",
+  "area": "Webhooks",
+  "body": "Our endpoint answers 401 to every webhook since yesterday.\nSupport: Delivery log: 401 from lims.corvane.example for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
+ },
+ {
+  "id": "CASE-067",
+  "kind": "case",
+  "title": "Webhook subscription is disabled",
+  "area": "Webhooks",
+  "body": "We get no webhooks at all. The subscription shows Disabled.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to crm.velmora.example, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
+ },
+ {
+  "id": "CASE-068",
+  "kind": "case",
+  "title": "Webhook updates overwrite newer data",
+  "area": "Webhooks",
+  "body": "Records in our system sometimes go back to an earlier status.\nSupport: Delivery log: event sequence 1182 was delivered after 1183 for the same record. The receiver ignores `sequence`.\nCause: Records show old values because events arrive out of order. Fix: Compare the `sequence` field and drop events that are older than the last one stored."
+ },
+ {
+  "id": "CASE-069",
+  "kind": "case",
+  "title": "Large file transfer kills the gateway",
+  "area": "Gateway",
+  "body": "The gateway service restarts on its own and running jobs fail.\nSupport: Gateway log: `OutOfMemoryError` while reading a file of 380 MB. The heap is at the default 512 MB, gateway version 5.2.\nCause: Gateway restarts because it runs out of memory on large files. Fix: Set `heap_mb: 2048` in `gateway.yaml` and restart. Defect TG-405 tracks the high memory use in version 5.2."
+ },
+ {
+  "id": "CASE-070",
+  "kind": "case",
+  "title": "Gateway offline since the first of the month",
+  "area": "Gateway",
+  "body": "Our gateway shows Offline. The server and the network are fine.\nSupport: Gateway log: `protocol v1 no longer accepted`. The installed gateway is version 3.9.\nCause: An old gateway cannot connect because protocol version 1 was retired. Fix: Upgrade the gateway to version 5. Version 3 only speaks protocol version 1, which was retired."
+ },
+ {
+  "id": "CASE-071",
+  "kind": "case",
+  "title": "Some sync runs time out",
+  "area": "Network",
+  "body": "Part of the runs against the policy system time out and part of them work.\nSupport: Job log: `connect timeout` only from 203.0.113.40 and 203.0.113.41. The customer firewall allows only the older addresses.\nCause: Connections time out because new outgoing addresses are not on the allowlist. Fix: Add 203.0.113.40 and 203.0.113.41 to the firewall allowlist."
+ },
+ {
+  "id": "CASE-072",
+  "kind": "case",
+  "title": "ERP not reachable after network change",
+  "area": "Network",
+  "body": "The gateway cannot reach the lab system since our network team made changes.\nSupport: On the gateway host, lims.corvane.example resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
+ },
+ {
+  "id": "CASE-073",
+  "kind": "case",
+  "title": "Export fails for the yearly report",
+  "area": "Reports",
+  "body": "The export of our yearly report fails each time. Small reports work.\nSupport: Export log: `cancelled after 900 s` at 1.860 million rows. Exports are limited to 500,000 rows.\nCause: Large exports stop after 15 minutes. Fix: Split the export by month or use the scheduled bulk export, which has no row limit."
+ },
+ {
+  "id": "CASE-074",
+  "kind": "case",
+  "title": "Customer names are garbled in the export",
+  "area": "Reports",
+  "body": "Names with accents show strange characters in the exported file.\nSupport: The file is valid UTF-8 without a byte order mark. The spreadsheet opens it as Windows-1252.\nCause: Special characters look wrong when a CSV file is opened in a spreadsheet. Fix: Turn on `Add byte order mark` in the export settings, or import the file as UTF-8."
+ },
+ {
+  "id": "CASE-075",
+  "kind": "case",
+  "title": "Sync stopped and cannot be resumed",
+  "area": "Billing",
+  "body": "Every job shows Paused and the Resume button does nothing.\nSupport: Usage page: 100% of the monthly row quota used. Jobs are paused with the reason `quota_exceeded`.\nCause: All jobs pause because the monthly row quota is used up. Fix: Raise the plan or buy extra rows. Jobs resume by themselves within 10 minutes."
+ },
+ {
+  "id": "CASE-076",
+  "kind": "case",
+  "title": "All sync jobs fail since our certificate renewal",
+  "area": "Security",
+  "body": "Connections to the ordering system fail during the TLS handshake. Browsers open the same address without a warning.\nSupport: Connector log: `unable to get local issuer certificate` for orders.brightwater.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on orders.brightwater.example, then rerun the failed jobs."
+ },
+ {
+  "id": "CASE-077",
+  "kind": "case",
+  "title": "Gateway refuses our new certificate",
+  "area": "Gateway",
+  "body": "Only the on-premises gateway fails. Cloud connectors reach the asset system with the same certificate.\nSupport: Gateway log: `pinned fingerprint mismatch` for assets.ostrel.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+ },
+ {
+  "id": "CASE-078",
+  "kind": "case",
+  "title": "Random authentication failures from the gateway",
+  "area": "Gateway",
+  "body": "The gateway gets 401 answers although the credentials did not change.\nSupport: Gateway log: `token rejected: iat is in the future`. The host clock is 587 seconds ahead and time sync is off.\nCause: Tokens are rejected because the gateway clock has drifted. Fix: Turn on NTP on the gateway host and restart the gateway once the clock is right."
+ },
+ {
+  "id": "CASE-079",
+  "kind": "case",
+  "title": "CRM connector disconnected overnight",
+  "area": "Connectors",
+  "body": "All the asset system jobs fail at the first step. Other connectors are fine.\nSupport: Connector log: `invalid_grant: refresh token revoked`. The user who authorised the connector had a password reset the same day.\nCause: Connector stops after the connecting user's password is reset. Fix: Authorise the connector again with a dedicated service account, so that a personal password reset cannot revoke it."
+ },
+ {
+  "id": "CASE-080",
+  "kind": "case",
+  "title": "Invoices no longer sync, contacts still do",
+  "area": "Connectors",
+  "body": "We see permission errors for a single data type in the ordering system.\nSupport: Connector log: `403 insufficient_scope`, missing `invoices.read`. Connector version 7 added this scope.\nCause: Connector gets 403 after an update because a new permission was not granted. Fix: Have an administrator of the ordering system approve the new `invoices.read` scope, then resume the job."
+ },
+ {
+  "id": "CASE-081",
+  "kind": "case",
+  "title": "Nobody can log in with SSO",
+  "area": "Single sign-on",
+  "body": "Single sign-on stopped for everyone at the same moment. Password login for administrators works.\nSupport: Audit log: `SAML response signature invalid`. The identity provider switched to a new signing certificate that day.\nCause: Nobody can sign in after the identity provider rotated its signing certificate. Fix: Upload the identity provider's new signing certificate under Settings, Single sign-on."
+ },
+ {
+  "id": "CASE-082",
+  "kind": "case",
+  "title": "Some users get User not found with SSO",
+  "area": "Single sign-on",
+  "body": "New and renamed staff cannot log in. Everyone else can.\nSupport: Audit log: `no user matches NameID`. The failing users arrive with the new email domain, and their profiles hold the old one.\nCause: Some users cannot sign in after an email domain change. Fix: Update the email addresses of the affected users to the new domain with the bulk user import."
+ },
+ {
+  "id": "CASE-083",
+  "kind": "case",
+  "title": "Users were deactivated without warning",
+  "area": "Single sign-on",
+  "body": "Accounts are switched off again a few minutes after we reactivate them.\nSupport: Provisioning log: `deactivate` requests from the identity provider. The team's group is no longer in the SCIM assignment.\nCause: Users are deactivated because their group left the provisioning scope. Fix: Add the group back to the SCIM assignment in the identity provider and run a full provisioning cycle."
+ },
+ {
+  "id": "CASE-084",
+  "kind": "case",
+  "title": "Sync is hours behind",
+  "area": "Sync engine",
+  "body": "Data arrives late in every job since we started a full resync.\nSupport: Job log: repeated `429 Too Many Requests`, limit 600 requests a minute. A full resync of the ERP runs at the same time.\nCause: Jobs slow down because a full resync uses up the API rate limit. Fix: Pause the full resync, let the regular jobs catch up, and run the resync at night with the throttle set to 200 requests a minute."
+ },
+ {
+  "id": "CASE-085",
+  "kind": "case",
+  "title": "Every second sync run is skipped",
+  "area": "Sync engine",
+  "body": "Runs are marked Skipped although nothing changed on our side.\nSupport: Job log: `skipped: lock held by previous run`. Each run now takes 733 seconds, longer than the 5 minute interval.\nCause: Scheduled runs are skipped because the previous run still holds the lock. Fix: Raise the schedule interval to 15 minutes or split the job by object, so that a run ends before the next one starts."
+ },
+ {
+  "id": "CASE-086",
+  "kind": "case",
+  "title": "Order sync fails after ERP update",
+  "area": "Sync engine",
+  "body": "One job stops at the mapping step. The connection itself is fine.\nSupport: Job log: `unknown field cust_ref in mapping`. The column was renamed to `customer_ref` in the usage database.\nCause: Job fails after a column was renamed in the source system. Fix: Refresh the source schema and map `customer_ref` in place of `cust_ref`."
+ },
+ {
+  "id": "CASE-087",
+  "kind": "case",
+  "title": "Totals differ by small amounts",
+  "area": "Sync engine",
+  "body": "Our finance team finds small differences in many synced amounts.\nSupport: Source value 1204.3375 arrives as 1204.33. The engine cuts values to two decimals in version 4.7 and later.\nCause: Amounts lose decimals in the target system. Fix: Known defect TG-412. Until it is fixed, sync amounts as text and convert them in the target."
+ },
+ {
+  "id": "CASE-088",
+  "kind": "case",
+  "title": "Records missing after the clock change",
+  "area": "Sync engine",
+  "body": "A small block of records is missing. All of them were changed in the same night.\nSupport: The job cursor jumps from 02:59 to 02:00 local time on the night of the clock change. The missing records fall in that hour.\nCause: One hour of changes is missing after the clock change. Fix: Known defect TG-398. Set the cursor back to before the clock change and rerun, then switch the job to a UTC cursor."
+ },
+ {
+  "id": "CASE-089",
+  "kind": "case",
+  "title": "API returns only 10,000 records",
+  "area": "API",
+  "body": "The API gives fewer records than the dashboard shows.\nSupport: The response at record 10,000 has an empty `next_page` although `total` is higher. Seen with API version 4.8.\nCause: API lists stop at 10,000 records. Fix: Known defect TG-431. Until it is fixed, read the data in date ranges with fewer than 10,000 records each."
+ },
+ {
+  "id": "CASE-090",
+  "kind": "case",
+  "title": "Duplicate orders created through the API",
+  "area": "API",
+  "body": "After a short network problem we found many duplicates.\nSupport: API log: two POST requests with the same body 337 seconds apart and no `Idempotency-Key` header.\nCause: Duplicate records are created when a client retries a request. Fix: Send an `Idempotency-Key` header with every POST request, and remove the duplicates with the merge tool."
+ },
+ {
+  "id": "CASE-091",
+  "kind": "case",
+  "title": "Our endpoint refuses all webhooks",
+  "area": "Webhooks",
+  "body": "The signature we compute no longer matches the one in the header.\nSupport: Delivery log: 401 from stock.pinemark.example for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
+ },
+ {
+  "id": "CASE-092",
+  "kind": "case",
+  "title": "Webhooks stopped arriving",
+  "area": "Webhooks",
+  "body": "Events stopped after a busy day. We did not change the endpoint.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to assets.ostrel.example, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
+ },
+ {
+  "id": "CASE-093",
+  "kind": "case",
+  "title": "Order status jumps back to an old value",
+  "area": "Webhooks",
+  "body": "Two quick changes to a record leave us with the first value.\nSupport: Delivery log: event sequence 1182 was delivered after 1183 for the same record. The receiver ignores `sequence`.\nCause: Records show old values because events arrive out of order. Fix: Compare the `sequence` field and drop events that are older than the last one stored."
+ },
+ {
+  "id": "CASE-094",
+  "kind": "case",
+  "title": "Gateway restarts several times a day",
+  "area": "Gateway",
+  "body": "Transfers of big files stop halfway and the gateway shows a restart.\nSupport: Gateway log: `OutOfMemoryError` while reading a file of 897 MB. The heap is at the default 512 MB, gateway version 5.2.\nCause: Gateway restarts because it runs out of memory on large files. Fix: Set `heap_mb: 2048` in `gateway.yaml` and restart. Defect TG-405 tracks the high memory use in version 5.2."
+ },
+ {
+  "id": "CASE-095",
+  "kind": "case",
+  "title": "Gateway cannot connect to the cloud",
+  "area": "Gateway",
+  "body": "The gateway stopped connecting on the first day of the month and never came back.\nSupport: Gateway log: `protocol v1 no longer accepted`. The installed gateway is version 3.9.\nCause: An old gateway cannot connect because protocol version 1 was retired. Fix: Upgrade the gateway to version 5. Version 3 only speaks protocol version 1, which was retired."
+ },
+ {
+  "id": "CASE-096",
+  "kind": "case",
+  "title": "Connection timeouts to our database",
+  "area": "Network",
+  "body": "Since your maintenance, connections to the lab system fail about half of the time.\nSupport: Job log: `connect timeout` only from 203.0.113.40 and 203.0.113.41. The customer firewall allows only the older addresses.\nCause: Connections time out because new outgoing addresses are not on the allowlist. Fix: Add 203.0.113.40 and 203.0.113.41 to the firewall allowlist."
+ },
+ {
+  "id": "CASE-097",
+  "kind": "case",
+  "title": "Gateway connects to the wrong server",
+  "area": "Network",
+  "body": "Connections from the gateway to the CRM are refused. From other machines they work.\nSupport: On the gateway host, crm.velmora.example resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
+ },
+ {
+  "id": "CASE-098",
+  "kind": "case",
+  "title": "Report export never finishes",
+  "area": "Reports",
+  "body": "We wait a long time for an export and then get a general error.\nSupport: Export log: `cancelled after 900 s` at 1.517 million rows. Exports are limited to 500,000 rows.\nCause: Large exports stop after 15 minutes. Fix: Split the export by month or use the scheduled bulk export, which has no row limit."
+ },
+ {
+  "id": "CASE-099",
+  "kind": "case",
+  "title": "Broken characters in CSV export",
+  "area": "Reports",
+  "body": "The dashboard shows names correctly, but the CSV file does not.\nSupport: The file is valid UTF-8 without a byte order mark. The spreadsheet opens it as Windows-1252.\nCause: Special characters look wrong when a CSV file is opened in a spreadsheet. Fix: Turn on `Add byte order mark` in the export settings, or import the file as UTF-8."
+ },
+ {
+  "id": "CASE-100",
+  "kind": "case",
+  "title": "All jobs are paused",
+  "area": "Billing",
+  "body": "All syncs stopped at the same time. There are no error messages.\nSupport: Usage page: 100% of the monthly row quota used. Jobs are paused with the reason `quota_exceeded`.\nCause: All jobs pause because the monthly row quota is used up. Fix: Raise the plan or buy extra rows. Jobs resume by themselves within 10 minutes."
+ },
+ {
+  "id": "CASE-101",
+  "kind": "case",
+  "title": "All sync jobs fail since our certificate renewal",
+  "area": "Security",
+  "body": "Every job against the customs database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for customs.fennick.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on customs.fennick.example, then rerun the failed jobs."
+ },
+ {
+  "id": "CASE-102",
+  "kind": "case",
+  "title": "Gateway refuses our new certificate",
+  "area": "Gateway",
+  "body": "The gateway will not talk to the stock system since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for stock.pinemark.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+ },
+ {
+  "id": "CASE-103",
+  "kind": "case",
+  "title": "Random authentication failures from the gateway",
+  "area": "Gateway",
+  "body": "Authentication from the gateway fails for part of the day and recovers by itself.\nSupport: Gateway log: `token rejected: iat is in the future`. The host clock is 323 seconds ahead and time sync is off.\nCause: Tokens are rejected because the gateway clock has drifted. Fix: Turn on NTP on the gateway host and restart the gateway once the clock is right."
+ },
+ {
+  "id": "CASE-104",
+  "kind": "case",
+  "title": "CRM connector disconnected overnight",
+  "area": "Connectors",
+  "body": "The the measurement database connector shows Disconnected and no data arrives.\nSupport: Connector log: `invalid_grant: refresh token revoked`. The user who authorised the connector had a password reset the same day.\nCause: Connector stops after the connecting user's password is reset. Fix: Authorise the connector again with a dedicated service account, so that a personal password reset cannot revoke it."
+ },
+ {
+  "id": "CASE-105",
+  "kind": "case",
+  "title": "Invoices no longer sync, contacts still do",
+  "area": "Connectors",
+  "body": "One object from the stock system stopped syncing after we accepted a connector update. The rest still work.\nSupport: Connector log: `403 insufficient_scope`, missing `invoices.read`. Connector version 7 added this scope.\nCause: Connector gets 403 after an update because a new permission was not granted. Fix: Have an administrator of the stock system approve the new `invoices.read` scope, then resume the job."
+ },
+ {
+  "id": "CASE-106",
+  "kind": "case",
+  "title": "Nobody can log in with SSO",
+  "area": "Single sign-on",
+  "body": "All users get an error page after signing in with our identity provider.\nSupport: Audit log: `SAML response signature invalid`. The identity provider switched to a new signing certificate that day.\nCause: Nobody can sign in after the identity provider rotated its signing certificate. Fix: Upload the identity provider's new signing certificate under Settings, Single sign-on."
+ },
+ {
+  "id": "CASE-107",
+  "kind": "case",
+  "title": "Some users get User not found with SSO",
+  "area": "Single sign-on",
+  "body": "Part of our staff cannot sign in and gets a message that the user was not found.\nSupport: Audit log: `no user matches NameID`. The failing users arrive with the new email domain, and their profiles hold the old one.\nCause: Some users cannot sign in after an email domain change. Fix: Update the email addresses of the affected users to the new domain with the bulk user import."
+ },
+ {
+  "id": "CASE-108",
+  "kind": "case",
+  "title": "Users were deactivated without warning",
+  "area": "Single sign-on",
+  "body": "A complete team lost access. Their accounts are marked inactive.\nSupport: Provisioning log: `deactivate` requests from the identity provider. The team's group is no longer in the SCIM assignment.\nCause: Users are deactivated because their group left the provisioning scope. Fix: Add the group back to the SCIM assignment in the identity provider and run a full provisioning cycle."
+ },
+ {
+  "id": "CASE-109",
+  "kind": "case",
+  "title": "Sync is hours behind",
+  "area": "Sync engine",
+  "body": "Jobs that took minutes now take hours. Nothing fails outright.\nSupport: Job log: repeated `429 Too Many Requests`, limit 600 requests a minute. A full resync of the production system runs at the same time.\nCause: Jobs slow down because a full resync uses up the API rate limit. Fix: Pause the full resync, let the regular jobs catch up, and run the resync at night with the throttle set to 200 requests a minute."
+ },
+ {
+  "id": "CASE-110",
+  "kind": "case",
+  "title": "Every second sync run is skipped",
+  "area": "Sync engine",
+  "body": "The schedule says every 5 minutes, but many runs never start.\nSupport: Job log: `skipped: lock held by previous run`. Each run now takes 863 seconds, longer than the 5 minute interval.\nCause: Scheduled runs are skipped because the previous run still holds the lock. Fix: Raise the schedule interval to 15 minutes or split the job by object, so that a run ends before the next one starts."
+ },
+ {
+  "id": "KB-001",
+  "area": "Security",
+  "title": "Sync fails after a certificate renewal because the intermediate certificate is missing",
+  "body": "Symptoms: Every job against the connected system stopped right after we installed a renewed certificate. Connections to the connected system fail during the TLS handshake. Browsers open the same address without a warning.\nHow to confirm: Connector log: `unable to get local issuer certificate` for the customer host. The server sends only the leaf certificate.\nFix: Install the full certificate chain, including the intermediate certificate, on the customer host, then rerun the failed jobs.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-002",
+  "area": "Gateway",
+  "title": "Gateway rejects a renewed certificate because the old fingerprint is pinned",
+  "body": "Symptoms: The gateway will not talk to the connected system since the certificate was replaced. The chain was checked and is complete. Only the on-premises gateway fails. Cloud connectors reach the connected system with the same certificate.\nHow to confirm: Gateway log: `pinned fingerprint mismatch` for the customer host. `gateway.yaml` still lists the previous fingerprint.\nFix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-003",
+  "area": "Gateway",
+  "title": "Tokens are rejected because the gateway clock has drifted",
+  "body": "Symptoms: Authentication from the gateway fails for part of the day and recovers by itself. The gateway gets 401 answers although the credentials did not change.\nHow to confirm: Gateway log: `token rejected: iat is in the future`. The host clock is some seconds ahead and time sync is off.\nFix: Turn on NTP on the gateway host and restart the gateway once the clock is right.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-004",
+  "area": "Connectors",
+  "title": "Connector stops after the connecting user's password is reset",
+  "body": "Symptoms: The the connected system connector shows Disconnected and no data arrives. All the connected system jobs fail at the first step. Other connectors are fine.\nHow to confirm: Connector log: `invalid_grant: refresh token revoked`. The user who authorised the connector had a password reset the same day.\nFix: Authorise the connector again with a dedicated service account, so that a personal password reset cannot revoke it.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-005",
+  "area": "Connectors",
+  "title": "Connector gets 403 after an update because a new permission was not granted",
+  "body": "Symptoms: One object from the connected system stopped syncing after we accepted a connector update. The rest still work. We see permission errors for a single data type in the connected system.\nHow to confirm: Connector log: `403 insufficient_scope`, missing `invoices.read`. Connector version 7 added this scope.\nFix: Have an administrator of the connected system approve the new `invoices.read` scope, then resume the job.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-006",
+  "area": "Single sign-on",
+  "title": "Nobody can sign in after the identity provider rotated its signing certificate",
+  "body": "Symptoms: All users get an error page after signing in with our identity provider. Single sign-on stopped for everyone at the same moment. Password login for administrators works.\nHow to confirm: Audit log: `SAML response signature invalid`. The identity provider switched to a new signing certificate that day.\nFix: Upload the identity provider's new signing certificate under Settings, Single sign-on.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-007",
+  "area": "Single sign-on",
+  "title": "Some users cannot sign in after an email domain change",
+  "body": "Symptoms: Part of our staff cannot sign in and gets a message that the user was not found. New and renamed staff cannot log in. Everyone else can.\nHow to confirm: Audit log: `no user matches NameID`. The failing users arrive with the new email domain, and their profiles hold the old one.\nFix: Update the email addresses of the affected users to the new domain with the bulk user import.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-008",
+  "area": "Single sign-on",
+  "title": "Users are deactivated because their group left the provisioning scope",
+  "body": "Symptoms: A complete team lost access. Their accounts are marked inactive. Accounts are switched off again a few minutes after we reactivate them.\nHow to confirm: Provisioning log: `deactivate` requests from the identity provider. The team's group is no longer in the SCIM assignment.\nFix: Add the group back to the SCIM assignment in the identity provider and run a full provisioning cycle.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-009",
+  "area": "Sync engine",
+  "title": "Jobs slow down because a full resync uses up the API rate limit",
+  "body": "Symptoms: Jobs that took minutes now take hours. Nothing fails outright. Data arrives late in every job since we started a full resync.\nHow to confirm: Job log: repeated `429 Too Many Requests`, limit 600 requests a minute. A full resync of the connected system runs at the same time.\nFix: Pause the full resync, let the regular jobs catch up, and run the resync at night with the throttle set to 200 requests a minute.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-010",
+  "area": "Sync engine",
+  "title": "Scheduled runs are skipped because the previous run still holds the lock",
+  "body": "Symptoms: The schedule says every 5 minutes, but many runs never start. Runs are marked Skipped although nothing changed on our side.\nHow to confirm: Job log: `skipped: lock held by previous run`. Each run now takes more than 300 seconds, longer than the 5 minute interval.\nFix: Raise the schedule interval to 15 minutes or split the job by object, so that a run ends before the next one starts.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-011",
+  "area": "Sync engine",
+  "title": "Job fails after a column was renamed in the source system",
+  "body": "Symptoms: The nightly job from the connected system fails since an upgrade on our side. One job stops at the mapping step. The connection itself is fine.\nHow to confirm: Job log: `unknown field cust_ref in mapping`. The column was renamed to `customer_ref` in the connected system.\nFix: Refresh the source schema and map `customer_ref` in place of `cust_ref`.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-012",
+  "area": "Sync engine",
+  "title": "Amounts lose decimals in the target system",
+  "body": "Symptoms: Invoice totals in the target differ from the connected system by a few cents. Our finance team finds small differences in many synced amounts.\nHow to confirm: Source value 1204.3375 arrives as 1204.33. The engine cuts values to two decimals in version 4.7 and later.\nFix: Known defect TG-412. Until it is fixed, sync amounts as text and convert them in the target.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-013",
+  "area": "Sync engine",
+  "title": "One hour of changes is missing after the clock change",
+  "body": "Symptoms: Orders changed during one hour at the end of October never reached the target. A small block of records is missing. All of them were changed in the same night.\nHow to confirm: The job cursor jumps from 02:59 to 02:00 local time on the night of the clock change. The missing records fall in that hour.\nFix: Known defect TG-398. Set the cursor back to before the clock change and rerun, then switch the job to a UTC cursor.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-014",
+  "area": "API",
+  "title": "API lists stop at 10,000 records",
+  "body": "Symptoms: Our script reads all records through your API but always ends at the same number. The API gives fewer records than the dashboard shows.\nHow to confirm: The response at record 10,000 has an empty `next_page` although `total` is higher. Seen with API version 4.8.\nFix: Known defect TG-431. Until it is fixed, read the data in date ranges with fewer than 10,000 records each.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-015",
+  "area": "API",
+  "title": "Duplicate records are created when a client retries a request",
+  "body": "Symptoms: Some orders that we send through the API exist twice. After a short network problem we found many duplicates.\nHow to confirm: API log: two POST requests with the same body some seconds apart and no `Idempotency-Key` header.\nFix: Send an `Idempotency-Key` header with every POST request, and remove the duplicates with the merge tool.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-016",
+  "area": "Webhooks",
+  "title": "Webhook deliveries are refused after the signing secret was rotated",
+  "body": "Symptoms: Our endpoint answers 401 to every webhook since yesterday. The signature we compute no longer matches the one in the header.\nHow to confirm: Delivery log: 401 from the customer host for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nFix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-017",
+  "area": "Webhooks",
+  "title": "A webhook is switched off after repeated slow answers",
+  "body": "Symptoms: We get no webhooks at all. The subscription shows Disabled. Events stopped after a busy day. We did not change the endpoint.\nHow to confirm: Delivery log: 20 deliveries in a row with `timeout after 10 s` to the customer host, then `subscription disabled`.\nFix: Answer with 200 at once and process the event in the background, then enable the subscription again.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-018",
+  "area": "Webhooks",
+  "title": "Records show old values because events arrive out of order",
+  "body": "Symptoms: Records in our system sometimes go back to an earlier status. Two quick changes to a record leave us with the first value.\nHow to confirm: Delivery log: event sequence 1182 was delivered after 1183 for the same record. The receiver ignores `sequence`.\nFix: Compare the `sequence` field and drop events that are older than the last one stored.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-019",
+  "area": "Gateway",
+  "title": "Gateway restarts because it runs out of memory on large files",
+  "body": "Symptoms: The gateway service restarts on its own and running jobs fail. Transfers of big files stop halfway and the gateway shows a restart.\nHow to confirm: Gateway log: `OutOfMemoryError` while reading a file of more than 1,000 MB. The heap is at the default 512 MB, gateway version 5.2.\nFix: Set `heap_mb: 2048` in `gateway.yaml` and restart. Defect TG-405 tracks the high memory use in version 5.2.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-020",
+  "area": "Gateway",
+  "title": "An old gateway cannot connect because protocol version 1 was retired",
+  "body": "Symptoms: Our gateway shows Offline. The server and the network are fine. The gateway stopped connecting on the first day of the month and never came back.\nHow to confirm: Gateway log: `protocol v1 no longer accepted`. The installed gateway is version 3.9.\nFix: Upgrade the gateway to version 5. Version 3 only speaks protocol version 1, which was retired.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-021",
+  "area": "Network",
+  "title": "Connections time out because new outgoing addresses are not on the allowlist",
+  "body": "Symptoms: Part of the runs against the connected system time out and part of them work. Since your maintenance, connections to the connected system fail about half of the time.\nHow to confirm: Job log: `connect timeout` only from 203.0.113.40 and 203.0.113.41. The customer firewall allows only the older addresses.\nFix: Add 203.0.113.40 and 203.0.113.41 to the firewall allowlist.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-022",
+  "area": "Network",
+  "title": "Gateway reaches the wrong server after an internal DNS change",
+  "body": "Symptoms: The gateway cannot reach the connected system since our network team made changes. Connections from the gateway to the connected system are refused. From other machines they work.\nHow to confirm: On the gateway host, the customer host resolves to a public address. Internal machines get the private address.\nFix: Point the gateway host to the internal DNS servers and restart the gateway.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-023",
+  "area": "Reports",
+  "title": "Large exports stop after 15 minutes",
+  "body": "Symptoms: The export of our yearly report fails each time. Small reports work. We wait a long time for an export and then get a general error.\nHow to confirm: Export log: `cancelled after 900 s` at more than 500,000 rows. Exports are limited to 500,000 rows.\nFix: Split the export by month or use the scheduled bulk export, which has no row limit.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-024",
+  "area": "Reports",
+  "title": "Special characters look wrong when a CSV file is opened in a spreadsheet",
+  "body": "Symptoms: Names with accents show strange characters in the exported file. The dashboard shows names correctly, but the CSV file does not.\nHow to confirm: The file is valid UTF-8 without a byte order mark. The spreadsheet opens it as Windows-1252.\nFix: Turn on `Add byte order mark` in the export settings, or import the file as UTF-8.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-025",
+  "area": "Billing",
+  "title": "All jobs pause because the monthly row quota is used up",
+  "body": "Symptoms: Every job shows Paused and the Resume button does nothing. All syncs stopped at the same time. There are no error messages.\nHow to confirm: Usage page: 100% of the monthly row quota used. Jobs are paused with the reason `quota_exceeded`.\nFix: Raise the plan or buy extra rows. Jobs resume by themselves within 10 minutes.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-026",
+  "area": "Support policy",
+  "title": "Response times by service level",
+  "body": "The first response is due 4 hours after an escalation for Platinum, 8 hours for Gold, 24 hours for Silver and 48 hours for Bronze. The clock runs day and night for High priority cases. The due time is stored on the case.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-027",
+  "area": "Support policy",
+  "title": "What an escalation reply must contain",
+  "body": "A reply to an escalated case names the cause, the evidence for it, the next step and who owns it. If the cause is not proven, the reply says what is missing and asks for it. Never promise a refund, a discount or a release date in a case.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-028",
+  "area": "Gateway",
+  "title": "How to collect a gateway log",
+  "body": "On the gateway host run `tidegate-gateway logs --since 24h --out gateway.zip`. The file contains the gateway version, the host clock offset and all errors. Ask for this file first when a gateway is offline and the reason is not known.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-029",
+  "area": "Webhooks",
+  "title": "How to read the webhook delivery log",
+  "body": "Open Webhooks, choose the subscription, then Deliveries. Each row shows the response code, the time taken and the event sequence. A 401 points to the signing secret, a timeout points to a slow endpoint, and a disabled subscription has 20 failures in a row before it.",
+  "kind": "article"
+ },
+ {
+  "id": "KB-030",
+  "area": "Sync engine",
+  "title": "Questions to ask when records are missing",
+  "body": "Ask for three examples with the time of the last change, the count in both systems, and whether the data is read by a sync job or through the API. One missing block of time, a round number and a failed mapping each point to a different cause.",
+  "kind": "article"
+ }
+]
