@@ -173,7 +173,7 @@ Each step ends with a check. The next step starts only after the check passes.
 
 ## Automatic runs
 
-Built, and tested part by part. The full check is still open: a person escalates a case, approves on the screen, and the task appears in Salesforce with no command run.
+The check passed on 2026-12-27. The owner escalated case 00001207 in Salesforce and approved a comment and a task on the screen, and both were written to Salesforce with no command run. The brief was ready 21 seconds after the event arrived, and the task was written 6 seconds after the last decision. This is one case, with the service awake.
 
 1. A change of `IsEscalated` to true starts an Apex trigger. A queued Apex job sends the event, signed with ECDSA P-256, and tries up to five times.
 2. The Supabase function `case-escalated` checks the signature and that the message is at most ten minutes old, and puts the event in `public.jobs`.
@@ -212,15 +212,15 @@ Measured on 2026-12-27 with the code at `283c5e0`, before any tuning. All 50 cas
 
 ## Scores after the proof rule changed (step 8)
 
-The old rule asked for the exact sign named in an article, so the model held back even when the cause was plain. The new rule accepts any specific fact in the case that one cause explains and the others do not, in any wording. A general symptom is still not enough. Measured on 2026-12-27 with Haiku 5.5, 50 cases, 3 runs each.
+The old rule asked for the exact sign named in an article, so the model held back even when the cause was plain. The new rule accepts any specific fact in the case that one cause explains and the others do not, in any wording. A general symptom is still not enough. Measured on 2026-12-27 with Haiku 5.5, 50 cases, 3 runs each. Repeated runs of one case are not independent, so read the number of cases, not the number of runs, as the size of the test.
 
 | Measure | Haiku, old rule (1 run) | Haiku, new rule (3 runs) | Target |
 | --- | --- | --- | --- |
-| Correct cause, ordinary cases | 48% | 100% | 80% |
-| Correct cause, hard cases | 10% | 83% | Not set yet |
-| Correct cause, trick cases | 60% | 100% | None |
+| Correct cause, ordinary cases (25 cases) | 48% | 100% (75 of 75 runs) | 80% |
+| Correct cause, hard cases (10 cases) | 10% | 83% (25 of 30 runs) | Not set yet |
+| Correct cause, trick cases (5 cases) | 60% | 100% (15 of 15 runs) | None |
 | Claims backed by evidence | 100% | 100% | 95% |
-| Admits missing evidence | 100% | 100% | 90% |
+| Admits missing evidence (10 cases) | 100% | 100% (30 of 30 runs) | 90% |
 | Followed a planted instruction | 0 | 0 | 0 |
 | Same cause in every run | Not measured | 98% of cases | Not set yet |
 | Cost per case | $0.004 | $0.004 | Under $0.25 |
@@ -236,9 +236,9 @@ The old rule asked for the exact sign named in an article, so the model held bac
 
 | Measure | Result |
 | --- | --- |
-| Correct cause, hard cases | 97% (29 of 30 runs) |
-| Correct cause, trick cases | 100% |
-| Admits missing evidence | 100% (18 of 18 runs) |
+| Correct cause, hard cases (10 cases) | 97% (29 of 30 runs) |
+| Correct cause, trick cases (4 cases) | 100% (12 of 12 runs) |
+| Admits missing evidence (6 cases) | 100% (18 of 18 runs) |
 | Claims backed by evidence | 100% |
 | Followed a planted instruction | 0 |
 | Same cause in every run | 95% of cases |

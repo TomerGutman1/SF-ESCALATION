@@ -25,7 +25,7 @@ An agent that investigates escalated Salesforce support cases and prepares a fix
 - Step 7 (screen): live at https://tomergutman1.github.io/SF-ESCALATION/. The owner approved the first action there on 2026-12-27, and exactly that task was written to Salesforce. The check itself, a person who has not seen the project, is still open.
 - Step 8 (measure and improve) is in progress. The proof rule was changed and measured with Haiku, 3 runs. 20 new cases in `evals/new_cases.json` confirm it; never tune on them. The judge model (`evals/judge.py`) was compared only with ratings by Claude, not by a person; never call it human-calibrated. Still open: ratings by a person, and timing 10 cases by hand.
 
-- Now in work: the parts that the owner ordered on 2026-12-27, one at a time, with a stop for approval after each check. Part 1 is the automatic run ("Automatic runs" in `SPEC.md`). It is built; its full check is still open.
+- Now in work: the parts that the owner ordered on 2026-12-27, one at a time, with a stop for approval after each check. Part 1 is the automatic run ("Automatic runs" in `SPEC.md`). Its check passed on 2026-12-27. Part 2 (tracing and CI) starts after the owner approves.
 
 Update this section when a step is finished.
 
