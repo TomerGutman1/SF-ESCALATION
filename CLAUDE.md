@@ -18,9 +18,10 @@ An agent that investigates escalated Salesforce support cases and prepares a fix
 - Step 1 (Salesforce org): the check passed on 2026-12-27. `scripts/read_case.py` read one invented Case as the restricted user.
 - The restricted user is `Escalation Agent` (Salesforce Integration licence). Its access comes from the permission set `Escalation Agent Access`.
 - Step 2 (sample data): the check passed on 2026-12-27. `data/load.py` loads 15 accounts and 160 cases; 50 of the cases are open and escalated.
-- Step 3 (MCP server, reading): the check passed on 2026-12-27. Five read tools in `mcp-server/`; the search index is in the Supabase project `escalation-desk`.
+- Step 3 (MCP server, reading): the check passed on 2026-12-27. Five read tools and one write tool in `mcp-server/`; the search index is in the Supabase project `escalation-desk`.
 - Step 4 (eval set): the check passed on 2026-12-27. `evals/cases.json` has the answers and `evals/score.py` scores a run.
 - Step 5 (agent) is in progress. The LangGraph flow up to the brief is in `agent/` and its tests pass with a fake model. The first full eval score needs a model key.
+- Step 6 (approval and writing): the check passed on 2026-12-27. A write without approval is refused by the real server, database and org. Writing after a real approval is tested only with stand-ins; try it with the first approval in step 7.
 
 Update this section when a step is finished.
 
@@ -54,6 +55,7 @@ Create a folder only when its step begins.
 - `GITHUB_REPOSITORY`, `GITHUB_TOKEN`: the engineering tickets. The token is optional for a public repository.
 - `AGENT_ANTHROPIC_API_KEY`, `AGENT_MODEL`: the model behind the agent, through the Claude API. Never name the key `ANTHROPIC_API_KEY`: Claude Code would use it for its own work and bill it.
 - `OPENROUTER_API_KEY`: the fallback, used only when there is no Claude API key
+- `DESK_TOKEN`: lets the agent propose and carry out actions. The database stores only its SHA-256, in `public.server_tokens`.
 - `AS_OF`: the "today" of the sample data, `2026-12-27T09:00:00Z`
 
 Others are added when their step needs them.

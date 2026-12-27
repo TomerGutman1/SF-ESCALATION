@@ -3,6 +3,8 @@ import json
 import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
 
 from brief import Brief
 from graph import MAX_ROUNDS, build_graph
@@ -30,7 +32,16 @@ def search_knowledge(query: str) -> str:
     return json.dumps({"articles": [{"id": "KB-002", "link": "https://kb/2"}]})
 
 
-TOOLS = [get_case_context, get_revenue_exposure, search_knowledge]
+@tool
+def apply_approved_action(action_id: str) -> str:
+    """Write."""
+    if action_id not in APPROVED:
+        raise RuntimeError("Refused: no person has approved this action yet.")
+    return "applied"
+
+
+APPROVED = set()
+TOOLS = [get_case_context, get_revenue_exposure, search_knowledge, apply_approved_action]
 
 
 def brief(**changes):
@@ -124,3 +135,51 @@ async def test_a_failed_or_unknown_tool_is_reported_to_the_model():
     model = FakeModel([search("broken"), search("x", "2", "delete_everything"), DONE], [brief(), brief()])
     state = await build_graph(model, TOOLS).ainvoke({"case_number": "1"})
     assert [c["error"] for c in state["trace"]] == [False, False, True, True]
+
+
+class FakeApprovals:
+    def __init__(self):
+        self.stored, self.proposals = [], 0
+
+    async def propose(self, run_id, case_number, brief):
+        self.proposals += 1
+        self.stored = [{"id": f"a{i}", "type": a["type"], "status": "proposed"} for i, a in enumerate(brief["actions"])]
+        return [dict(a) for a in self.stored]
+
+    async def actions(self, run_id):
+        return [dict(a) for a in self.stored]
+
+    def decide(self, place, status):
+        self.stored[place]["status"] = status
+        if status == "approved":
+            APPROVED.add(self.stored[place]["id"])
+
+
+async def test_pauses_until_every_action_is_decided_and_writes_only_the_approved_one():
+    APPROVED.clear()
+    actions = [{"type": "create_task", "value": "Call", "reason": "r"}, {"type": "add_comment", "value": "Hi", "reason": "r"}]
+    model, approvals = FakeModel([search("pinned"), DONE], [brief(actions=actions)]), FakeApprovals()
+    graph = build_graph(model, TOOLS, approvals, InMemorySaver())
+    config = {"configurable": {"thread_id": "1"}}
+    state = await graph.ainvoke({"case_number": "1", "run_id": "1"}, config)
+    assert state["__interrupt__"][0].value["waiting_for"] == ["a0", "a1"] and "writes" not in state
+
+    # Resuming with "yes" is not an approval.
+    state = await graph.ainvoke(Command(resume=True), config)
+    assert "writes" not in state and state["__interrupt__"]
+
+    approvals.decide(0, "approved")
+    state = await graph.ainvoke(Command(resume=True), config)
+    assert state["__interrupt__"][-1].value["waiting_for"] == ["a1"]
+
+    approvals.decide(1, "rejected")
+    state = await graph.ainvoke(Command(resume=True), config)
+    assert [(w["action_id"], w["error"]) for w in state["writes"]] == [("a0", False)]
+    assert approvals.proposals == 1
+
+
+async def test_the_model_cannot_call_the_writing_tool():
+    model = FakeModel([AIMessage("", tool_calls=[{"name": "apply_approved_action", "args": {"action_id": "a0"}, "id": "1"}]), DONE], [brief(), brief()])
+    state = await build_graph(model, TOOLS).ainvoke({"case_number": "1"})
+    assert "apply_approved_action" not in model.bound
+    assert state["trace"][-1]["error"] and "no such tool" in state["trace"][-1]["result"]

@@ -39,3 +39,7 @@ pnpm-debug.log*
 # Salesforce CLI
 .sf/
 .sfdx/
+
+# Paused agent runs and eval output
+paused-runs.sqlite*
+runs*.json

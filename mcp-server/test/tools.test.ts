@@ -1,7 +1,7 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { beforeEach, expect, test } from "vitest";
 import { createServer } from "../src/server.ts";
-import type { Services } from "../src/services.ts";
+import type { Claim, Services } from "../src/services.ts";
 
 const NOW = new Date("2026-12-27T09:00:00Z");
 const caseRow = {
@@ -26,9 +26,15 @@ const caseRow = {
 let queries: string[];
 let services: Services;
 let rows: (soql: string) => object[];
+let writes: unknown[][];
+let finished: string[][];
+let claim: Claim;
 
 beforeEach(() => {
   queries = [];
+  writes = [];
+  finished = [];
+  claim = { status: "proposed" };
   rows = (soql) => (soql.includes("FROM Case") ? [caseRow] : []);
   services = {
     now: () => NOW,
@@ -38,6 +44,19 @@ beforeEach(() => {
         return rows(soql) as never;
       },
       link: async (id) => `https://org.example/${id}`,
+      create: async (object, fields) => {
+        writes.push(["create", object, fields]);
+        return "00T000000000001AAA";
+      },
+      update: async (object, id, fields) => {
+        writes.push(["update", object, id, fields]);
+      },
+    },
+    approvals: {
+      claim: async () => claim,
+      finish: async (action, record) => {
+        finished.push([action, record]);
+      },
     },
     search: async () => [],
     issue: async () => null,
@@ -59,19 +78,20 @@ async function call(name: string, args: Record<string, unknown>) {
 const data = (result: Awaited<ReturnType<typeof call>>) => result.structuredContent as Record<string, any>;
 const text = (result: Awaited<ReturnType<typeof call>>) => JSON.stringify(result.content);
 
-test("offers five tools, all marked read only", async () => {
+test("offers five reading tools and one writing tool", async () => {
   const client = new Client({ name: "test", version: "1.0.0" });
   const [left, right] = InMemoryTransport.createLinkedPair();
   await Promise.all([createServer(services).connect(right), client.connect(left)]);
   const { tools } = await client.listTools();
   expect(tools.map((t) => t.name).sort()).toEqual([
+    "apply_approved_action",
     "find_similar_cases",
     "get_case_context",
     "get_engineering_status",
     "get_revenue_exposure",
     "search_knowledge",
   ]);
-  expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
+  expect(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name)).toEqual(["apply_approved_action"]);
   await client.close();
 });
 
@@ -180,4 +200,77 @@ test("a failing service does not leak its details", async () => {
   const result = await call("get_case_context", { case_number: "00001165" });
   expect(result.isError).toBe(true);
   expect(text(result)).not.toContain("00Dsecret");
+});
+
+const ACTION = "7d9f0f5e-3c1b-4c55-9b0a-0d4a8e6f2a11";
+const claimed = (type: string, value: string) => ({ status: "claimed" as const, type, value, case_number: "00001165" });
+const apply = () => call("apply_approved_action", { action_id: ACTION });
+
+test.each(["proposed", "rejected", "unknown", "applying"] as const)("writes nothing when the action is %s", async (status) => {
+  claim = { status };
+  const result = await apply();
+  expect(result.isError).toBe(true);
+  expect(writes).toEqual([]);
+  expect(finished).toEqual([]);
+});
+
+test("writes nothing when the approval cannot be checked", async () => {
+  services.approvals.claim = async () => {
+    throw new Error("down");
+  };
+  expect((await apply()).isError).toBe(true);
+  expect(writes).toEqual([]);
+});
+
+test("the caller cannot send its own text or case", async () => {
+  claim = claimed("update_status", "Working");
+  await call("apply_approved_action", { action_id: ACTION, value: "Closed", case_number: "00009999" }).catch(() => null);
+  for (const write of writes) expect(write).toEqual(["update", "Case", caseRow.Id, { Status: "Working" }]);
+});
+
+test("an approved task is written once, with the action id in it", async () => {
+  claim = claimed("create_task", "Call Ingrid");
+  const result = data(await apply());
+  expect(result).toMatchObject({ status: "applied", record_id: "00T000000000001AAA" });
+  expect(writes).toHaveLength(1);
+  expect(writes[0]).toMatchObject(["create", "Task", { WhatId: caseRow.Id, Subject: "Call Ingrid" }]);
+  expect(JSON.stringify(writes[0])).toContain(ACTION);
+  expect(finished).toEqual([[ACTION, "00T000000000001AAA"]]);
+});
+
+test("a repeated call for an applied action writes nothing and returns the record", async () => {
+  claim = { status: "applied", record_id: "00T1" };
+  expect(data(await apply())).toMatchObject({ status: "applied", record_id: "00T1" });
+  expect(writes).toEqual([]);
+});
+
+test("a retry finds the task of an earlier try that was cut off", async () => {
+  claim = claimed("create_task", "Call Ingrid");
+  rows = (soql) => (soql.includes("FROM Task") ? [{ Id: "00Told", Description: `Escalation Desk action ${ACTION}` }] : [caseRow]);
+  expect(data(await apply()).record_id).toBe("00Told");
+  expect(writes).toEqual([]);
+  expect(finished).toEqual([[ACTION, "00Told"]]);
+});
+
+test("a comment is internal, and a retry does not repeat it", async () => {
+  claim = claimed("add_comment", "Cause: pinned key");
+  await apply();
+  expect(writes).toEqual([["create", "CaseComment", { ParentId: caseRow.Id, CommentBody: "Cause: pinned key", IsPublished: false }]]);
+  rows = (soql) => (soql.includes("FROM CaseComment") ? [{ Id: "00aOld", CommentBody: "Cause: pinned key" }] : [caseRow]);
+  expect(data(await apply()).record_id).toBe("00aOld");
+  expect(writes).toHaveLength(1);
+});
+
+test.each([["update_status", "Deleted"], ["update_priority", "Urgent"], ["delete_case", "x"]])(
+  "refuses %s with the value %s even when it is approved",
+  async (type, value) => {
+    claim = claimed(type, value);
+    expect((await apply()).isError).toBe(true);
+    expect(writes).toEqual([]);
+  },
+);
+
+test("refuses an action id that is not a UUID", async () => {
+  const result = await call("apply_approved_action", { action_id: "1 or 1=1" }).catch(() => ({ isError: true }));
+  expect(result.isError).toBe(true);
 });

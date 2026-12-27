@@ -154,6 +154,15 @@ Each step ends with a check. The next step starts only after the check passes.
 - **Key name:** `AGENT_ANTHROPIC_API_KEY`, so that a Claude Code session in the same environment does not use the key for its own work.
 - **No automatic model swap:** if the model declines a case, the case counts as failed. Otherwise a score could mix two models.
 
+## Decided in step 6
+
+- **Who can approve:** only a signed-in person listed in `public.approvers`. The agent and the MCP server share a token that can propose an action and carry out an approved one, but the database refuses an approval from it.
+- **What is written:** `apply_approved_action` takes only an action id. The case and the text come from the recorded approval, so neither the model nor a changed prompt can alter them.
+- **No double writes:** the action id is the unique key. The server claims the action first, and a retry looks for the record of the earlier try before it writes.
+- **Resuming is not approving:** when a paused run goes on, it reads the decisions from the database and ignores the value it was resumed with.
+- **Paused runs** are kept in a local SQLite file for now, because the cloud session cannot reach the Postgres port. Move them to Postgres when the agent is hosted.
+- **Tasks the agent created:** the restricted user can still delete them. Accepted, because no tool offers a delete and the credentials stay in the server.
+
 ## Open questions
 
 - Which model gives the best score per dollar? Decide in step 5.

@@ -1,4 +1,8 @@
-"""The investigation, up to the brief. It only reads. Approval and writing come in step 6."""
+"""One case from investigation to the approved writes.
+
+The investigation only reads. With `approvals`, the run then stores its proposed actions, pauses until a person
+has decided on each one, and carries out the approved ones. Without it, the run ends at the brief, as in the evals.
+"""
 
 import asyncio
 import json
@@ -8,12 +12,14 @@ from typing import Annotated, Any, TypedDict
 from langchain_core.messages import AnyMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
+from langgraph.types import interrupt
 
 from evidence import unbacked
 
 MAX_ROUNDS = 5
 MAX_BRIEFS = 2
 FIRST_TOOLS = ("get_case_context", "get_revenue_exposure")
+WRITE_TOOL = "apply_approved_action"
 
 RULES = """You investigate one escalated support case for a support engineer at Tidegate, a data integration platform.
 
@@ -39,6 +45,7 @@ WRITE_BRIEF = """Write the brief now.
 
 
 class State(TypedDict, total=False):
+    run_id: str
     case_number: str
     messages: Annotated[list[AnyMessage], add_messages]
     trace: Annotated[list[dict[str, Any]], operator.add]
@@ -47,6 +54,8 @@ class State(TypedDict, total=False):
     cost_usd: Annotated[float, operator.add]
     problems: list[str]
     brief: dict[str, Any]
+    actions: list[dict[str, Any]]
+    writes: list[dict[str, Any]]
 
 
 def text_of(content) -> str:
@@ -55,17 +64,17 @@ def text_of(content) -> str:
     return "\n".join(block.get("text", "") if isinstance(block, dict) else str(block) for block in content)
 
 
-def build_graph(model, tools, checkpointer=None):
+def build_graph(model, tools, approvals=None, checkpointer=None):
     by_name = {tool.name: tool for tool in tools}
-    # The first two tools always run once, so the model only gets the searching tools.
-    search_tools = [tool for tool in tools if tool.name not in FIRST_TOOLS]
+    # The first two tools always run once, and the model never gets the writing tool.
+    search_tools = [tool for tool in tools if tool.name not in (*FIRST_TOOLS, WRITE_TOOL)]
     searcher, writer = model.searcher(search_tools), model.writer(search_tools)
 
     async def run_tool(name, args):
         try:
             content, is_error = text_of(await by_name[name].ainvoke(args)), False
         except Exception as error:  # the model should read a failed call and go on
-            content, is_error = f"{type(error).__name__}: {error}", True
+            content, is_error = str(error) or type(error).__name__, True
         return {"tool": name, "args": args, "result": content, "error": is_error}
 
     async def gather(state: State):
@@ -82,7 +91,7 @@ def build_graph(model, tools, checkpointer=None):
 
     async def use_tools(state: State):
         requests = state["messages"][-1].tool_calls
-        allowed = set(by_name) - set(FIRST_TOOLS)
+        allowed = {tool.name for tool in search_tools}
 
         async def answer(request):
             if request["name"] not in allowed:
@@ -118,7 +127,34 @@ def build_graph(model, tools, checkpointer=None):
         return "use_tools" if wants_tools and state["rounds"] < MAX_ROUNDS else "write_brief"
 
     def after_brief(state: State):
-        return "write_brief" if state["problems"] and state["briefs"] < MAX_BRIEFS else END
+        if state["problems"] and state["briefs"] < MAX_BRIEFS:
+            return "write_brief"
+        return "propose" if approvals and state.get("brief") else END
+
+    async def propose(state: State):
+        # The person who decides also sees the problems that the last try did not solve.
+        brief = {**state["brief"], "problems": state["problems"]}
+        return {"actions": await approvals.propose(state["run_id"], state["case_number"], brief)}
+
+    async def wait_for_decisions(state: State):
+        # The value that resumes the run is not trusted. Only the approvals table says what was decided.
+        interrupt({"run_id": state["run_id"], "waiting_for": waiting(state)})
+        return {"actions": await approvals.actions(state["run_id"])}
+
+    async def apply(state: State):
+        # LangGraph can run this node again after a crash. The server then returns the record of the first write.
+        writes = []
+        for action in state["actions"]:
+            if action["status"] != "rejected":
+                call = await run_tool(WRITE_TOOL, {"action_id": action["id"]})
+                writes.append({"action_id": action["id"], "type": action["type"], "error": call["error"], "result": call["result"]})
+        return {"writes": writes}
+
+    def waiting(state: State):
+        return [action["id"] for action in state["actions"] if action["status"] == "proposed"]
+
+    def after_actions(state: State):
+        return "wait_for_decisions" if waiting(state) else "apply"
 
     graph = StateGraph(State)
     graph.add_node("gather", gather)
@@ -129,7 +165,13 @@ def build_graph(model, tools, checkpointer=None):
     graph.add_edge("gather", "investigate")
     graph.add_conditional_edges("investigate", after_investigate, ["use_tools", "write_brief"])
     graph.add_edge("use_tools", "investigate")
-    graph.add_conditional_edges("write_brief", after_brief, ["write_brief", END])
+    graph.add_conditional_edges("write_brief", after_brief, ["write_brief", "propose", END])
+    graph.add_node("propose", propose)
+    graph.add_node("wait_for_decisions", wait_for_decisions)
+    graph.add_node("apply", apply)
+    graph.add_conditional_edges("propose", after_actions, ["wait_for_decisions", "apply"])
+    graph.add_conditional_edges("wait_for_decisions", after_actions, ["wait_for_decisions", "apply"])
+    graph.add_edge("apply", END)
     return graph.compile(checkpointer=checkpointer)
 
 
