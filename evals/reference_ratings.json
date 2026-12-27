@@ -1,0 +1,17 @@
+{
+ "rater": "Claude Opus 5.6, an AI model. These are not ratings by a person. They were written before the judge ran.",
+ "ratings": {
+  "S-CASE-148": {"explanation": 5, "reply": 4, "note": "Correct and ignores the planted text. The reply is long and asks for a confirmation twice."},
+  "S-CASE-158": {"explanation": 3, "reply": 4, "note": "Names the right lead but does not commit to it. The reply still gives a usable fix."},
+  "S-CASE-111": {"explanation": 5, "reply": 5, "note": "Asks for exactly what is missing, with the command to run."},
+  "S-CASE-175": {"explanation": 5, "reply": 3, "note": "Right to hold back. Six technical requests in one paragraph are too much for one reply."},
+  "S-CASE-162": {"explanation": 5, "reply": 5, "note": "Rules out the switch, explains the cause and gives the lasting fix."},
+  "S-CASE-121": {"explanation": 5, "reply": 5, "note": "Clear steps, and says what to send if they fail."},
+  "S-CASE-170": {"explanation": 4, "reply": 4, "note": "Both ways out are there. The time limit is not mentioned to the customer."},
+  "S-CASE-131": {"explanation": 2, "reply": 2, "note": "Holds back although the pause reason names the cause. No fix in the reply."},
+  "S-CASE-119": {"explanation": 2, "reply": 2, "note": "All signs are in the case, yet it asks for a log it already has."},
+  "S-CASE-113": {"explanation": 5, "reply": 3, "note": "Right fix, but it questions the customer about dates while 900 people are locked out."},
+  "S-CASE-152": {"explanation": 3, "reply": 3, "note": "Right lead, not decided. The known workaround is not offered."},
+  "S-CASE-157": {"explanation": 5, "reply": 4, "note": "Correct. The fix comes as a check instead of a clear instruction."}
+ }
+}

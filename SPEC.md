@@ -230,6 +230,24 @@ The old rule asked for the exact sign named in an article, so the model held bac
 - **Limit:** the same author wrote the rule and these cases, with the same 25 causes. Cases written by another person would be a stronger test.
 - Do not tune on these cases. Once they shape the prompt, they stop being a fair test.
 
+## Judge model (step 8)
+
+`evals/judge.py` lets Haiku 5.5 rate the explanation and the reply of an answer from 1 to 5. It ran on 12 saved answers, 3 times each, for $0.011 in all.
+
+**The reference ratings are not human.** The plan was to compare the judge with ratings by a person. The owner handed the rating over, so Claude, the coding assistant that built the agent, gave them (`evals/reference_ratings.json`). It wrote them before the judge ran, but it also wrote the judge's instructions and knew which model wrote some of the answers. So the table shows how far two models agree. It does not show that either of them is right.
+
+| Measure | Explanation | Reply to the customer |
+| --- | --- | --- |
+| Within one point | 100% (12 of 12) | 83% (10 of 12) |
+| Same rating, within half a point | 33% | 42% |
+| Average gap, judge minus reference | -0.17 | -0.75 |
+| Same rating in all three runs | 67% | 67% |
+
+- **What it is good for:** both raters put the same weak answers at the bottom, so the judge can flag answers to read.
+- **What it is not good for:** it is stricter on replies and changes its mind by a point in a third of the cases, so a small change in its average means nothing. It is not a release gate and has no target.
+- **To finish it:** a support person rates the same 12 answers on the `/rate/` page, and the comparison is run again.
+
 ## Open questions
 
 - Set the targets for hard cases, tool path and consistency.
+- Have a person rate the 12 answers, so the judge is compared with a human.

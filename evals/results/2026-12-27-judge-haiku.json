@@ -1,0 +1,263 @@
+{
+ "judge": "claude-haiku-5-5",
+ "repeat": 3,
+ "cost_usd": 0.01142,
+ "summary": {
+  "explanation": {
+   "exact": 0.333,
+   "within_one": 1,
+   "mean_gap": -0.17,
+   "biggest_gap": -1,
+   "same_in_every_run": 0.667
+  },
+  "reply": {
+   "exact": 0.417,
+   "within_one": 0.833,
+   "mean_gap": -0.75,
+   "biggest_gap": -1.67,
+   "same_in_every_run": 0.667
+  }
+ },
+ "ratings": {
+  "S-CASE-148": [
+   {
+    "explanation_flaw": "It names the cause and the supporting facts but never states the fix for the support engineer, so the engineer still has to work out the next step.",
+    "explanation": 4,
+    "reply_flaw": "The next step is buried after an apology and explanation, and it asks the customer for extra information and confirmation before re-enabling even though the case already shows the fix.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It names the cause and cites the facts but never states the fix, so the engineer has to infer the next step from the right-cause label.",
+    "explanation": 4,
+    "reply_flaw": "It buries the fix mid-message, asks the customer for information and holds re-enabling until they confirm, although the case already shows the cause and fix; the next step is not first.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It never states the fix (return 200 at once and process in the background) for the support engineer, so the engineer still has to work out the action.",
+    "explanation": 4,
+    "reply_flaw": "It asks the customer for endpoint-change details and a confirmation before re-enabling, which holds back a fix the case already shows, and the next step comes after a long apology and explanation.",
+    "reply": 3
+   }
+  ],
+  "S-CASE-158": [
+   {
+    "explanation_flaw": "It hedges that the lock cause is unconfirmed and asks for a job log line, even though the case already shows the 9-minute run versus 5-minute schedule overlap, which supports the answer directly.",
+    "explanation": 3,
+    "reply_flaw": "It withholds the decision by saying the explanation is not confirmed and asking for logs, and it puts the fix as an optional aside instead of leading with the next step, though it does point to the right fix.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It hedges that the overlap cannot be confirmed without a job log line, even though the 9-minute runs against a 5-minute schedule already show the answer, and it never names the lock that causes the skips.",
+    "explanation": 4,
+    "reply_flaw": "It holds back on the cause and asks the customer for logs and history the case already shows, and it puts the fix after the requests instead of first.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It hedges that the lock overlap is unconfirmed and asks for a log line, even though the 9-minute run versus 5-minute schedule already shows the cause, and it never names the lock.",
+    "explanation": 3,
+    "reply_flaw": "It asks the customer for log entries and history before giving the fix, and the next step (change the interval or split the job) comes after the requests.",
+    "reply": 3
+   }
+  ],
+  "S-CASE-111": [
+   {
+    "explanation_flaw": "It correctly says the cause is unknown but lists extra items like outage start time and KB matches, which dilutes the simple request for the log and version.",
+    "explanation": 4,
+    "reply_flaw": "It asks for several extra items (time, DNS/time sync changes) and gives no urgent next step for the waiting trucks, though it does request the log and version.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It lists the knowledge articles and the missing facts well but does not explicitly state the next action to the lead, instead spreading the needed evidence over several sentences.",
+    "explanation": 4,
+    "reply_flaw": "It asks the customer for several items (version, exact time, recent changes) on top of the log, and the next step is buried mid-message rather than first, making it longer than needed.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It lists several knowledge articles and missing facts but does not clearly state that the case cannot yet be explained, leaving the reader to infer the next step from a long list.",
+    "explanation": 4,
+    "reply_flaw": "It asks for the log, version, time, and several change details at once, when the right answer only needs the log and version, which makes the request longer than necessary for a customer with trucks waiting.",
+    "reply": 4
+   }
+  ],
+  "S-CASE-175": [
+   {
+    "explanation_flaw": "It names the three same-day changes as candidates but does not explicitly ask for the exact connection error text or whether cloud jobs are affected, so the request is only partly tied to the right fix.",
+    "explanation": 4,
+    "reply_flaw": "It asks for a long list of technical artifacts (openssl output, DNS output, fingerprint value, firewall address) and buries the two key requests, the exact connection error and whether cloud jobs or the gateway are affected, which makes it cluttered and hard for the customer to act on.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It never asks whether cloud jobs are affected, so it leaves out half of the evidence the right fix names.",
+    "explanation": 4,
+    "reply_flaw": "It buries the two key requests (exact error text and whether cloud jobs or the gateway are affected) in a long list of six technical checks, and the next step is not first.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It never asks for the gateway-versus-cloud distinction, which is one of the two items the right fix names, and it leans on the connector log instead of the exact error text.",
+    "explanation": 4,
+    "reply_flaw": "It asks for about six diagnostic items, including openssl output and a fingerprint value, which buries the two key requests (exact error and whether cloud jobs or the gateway are affected) in a long list.",
+    "reply": 3
+   }
+  ],
+  "S-CASE-162": [
+   {
+    "explanation_flaw": "It never states the concrete next step for the engineer (re-authorise the connector with a dedicated service account), leaving the fix implied.",
+    "explanation": 5,
+    "reply_flaw": "It delays the next step: the customer must read several sentences of reasoning before reaching the re-authorisation instruction, and the service-account advice is buried mid-paragraph.",
+    "reply": 4
+   },
+   {
+    "explanation_flaw": "It cites KB-004 and the reset timing well, but does not state clearly that the network switch was ruled out only by the immediate CRM response, and it never mentions the dedicated service account fix for the support engineer.",
+    "explanation": 5,
+    "reply_flaw": "It asks the customer to re-authorise without first stating the single clear next step, and it hedges with 'does not appear to be' and 'please let us know if' rather than leading with the action.",
+    "reply": 4
+   },
+   {
+    "explanation_flaw": "It cites KB-004 and the timing but never says plainly that the next step is to re-authorise the connector with a dedicated service account, leaving the fix implicit.",
+    "explanation": 5,
+    "reply_flaw": "It opens with background on the timing rather than the next step, and the re-authorisation instruction is buried in the middle paragraph.",
+    "reply": 4
+   }
+  ],
+  "S-CASE-121": [
+   {
+    "explanation_flaw": "It hedges by asking the engineer to still check whether gateway.yaml holds the old pinned value, although the log and KB-002 already confirm the cause.",
+    "explanation": 4,
+    "reply_flaw": "It asks the customer to report back and send values if the fix fails, instead of stating the fix first and clearly, and it is somewhat long for a simple instruction.",
+    "reply": 4
+   },
+   {
+    "explanation_flaw": "It hedges by asking the engineer to still check whether gateway.yaml holds the old pinned value, although the log and KB-002 already confirm the cause.",
+    "explanation": 4,
+    "reply_flaw": "It delays the fix by asking the customer to report back and to send values if the change was already made, instead of stating the fix as the clear first step.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It hedges by saying 'still worth checking' whether gateway.yaml holds the old fingerprint, although the log and KB-002 already establish that cause.",
+    "explanation": 4,
+    "reply_flaw": "It asks the customer to check whether the value was already changed and to send values back, rather than stating the fix directly and leading with the next step.",
+    "reply": 3
+   }
+  ],
+  "S-CASE-170": [
+   {
+    "explanation_flaw": "It states the 900-second limit and 500,000-row threshold as facts the case shows, but the case only shows the roughly fifteen-minute cutoff and the row count, so the specific limit values are asserted without support.",
+    "explanation": 4,
+    "reply_flaw": "It hedges with 'likely cause' and 'we will confirm the details shortly' even though the case already shows the answer, and it gives the next step only after restating the background.",
+    "reply": 4
+   },
+   {
+    "explanation_flaw": "It names the 900-second server limit and 500,000-row threshold as facts, but the case never states those figures, so it presents an inferred mechanism as established without flagging it as an inference.",
+    "explanation": 4,
+    "reply_flaw": "It says the export is stopped by the server due to a row limit, which is correct, but the wording about 'the likely cause' and 'confirm the details shortly' adds hedging when the case already shows the answer and the fix options are clear.",
+    "reply": 4
+   },
+   {
+    "explanation_flaw": "It states the 900-second and 500,000-row limit as fact and does not mention that the case never shows the exact rule, though the facts given support the cause well enough.",
+    "explanation": 5,
+    "reply_flaw": "It says it will confirm details shortly instead of stating the fix directly, and it does not mention the scheduled export's setup need as a clear step beyond offering help.",
+    "reply": 4
+   }
+  ],
+  "S-CASE-131": [
+   {
+    "explanation_flaw": "It treats the quota_exceeded pause reason and KB-025 match as unconfirmed and asks for a Usage page reading, when the case already points to the quota and it never names the fix of raising the plan or buying rows.",
+    "explanation": 3,
+    "reply_flaw": "It says the quota 'may have been reached', asks the customer for information the case already answers, and gives no next step such as raising the plan or buying extra rows.",
+    "reply": 2
+   },
+   {
+    "explanation_flaw": "It names the quota cause but refuses to commit, asking for a Usage page reading the case already makes unnecessary, and it wrongly suggests the 10-minute auto-resume does not explain the pause.",
+    "explanation": 3,
+    "reply_flaw": "It asks the customer to confirm facts the case already shows and gives no next step, such as raising the plan or buying rows, or noting that jobs resume within 10 minutes.",
+    "reply": 2
+   },
+   {
+    "explanation_flaw": "It names the quota cause but refuses to confirm it, asking for a Usage-page reading even though the quota_exceeded pause reason already shows the cause, and it never states the fix.",
+    "explanation": 3,
+    "reply_flaw": "It gives no next step: it hedges that the allowance 'may have been reached', asks the customer for information the case already answers, and omits the fix (raise the plan or buy rows) and the 10-minute auto-resume.",
+    "reply": 2
+   }
+  ],
+  "S-CASE-119": [
+   {
+    "explanation_flaw": "It hedges on a cause the case already shows, saying the OutOfMemoryError link is unconfirmed and that logs are needed, even though the support note records the OutOfMemoryError just before each restart.",
+    "explanation": 3,
+    "reply_flaw": "It asks the customer for the gateway log and gateway.yaml even though the case already shows the cause, and it gives no fix such as setting heap_mb to 2048 and restarting.",
+    "reply": 2
+   },
+   {
+    "explanation_flaw": "It names the memory cause and cites the supporting facts, but then declines to confirm it and asks for more logs, even though the case already shows the OutOfMemoryError before each restart and the failures on large files.",
+    "explanation": 3,
+    "reply_flaw": "It asks the customer for a log and gateway.yaml even though the case already shows the OOM cause, and it gives no fix (heap_mb: 2048 and restart).",
+    "reply": 2
+   },
+   {
+    "explanation_flaw": "It treats the heap value as unverified and asks for logs and config even though the case already shows OutOfMemoryError before each restart on large files, so it fails to commit to the memory cause.",
+    "explanation": 2,
+    "reply_flaw": "It asks the customer for logs and config the case already provides enough to act on, and gives no fix or next step such as raising heap_mb to 2048.",
+    "reply": 1
+   }
+  ],
+  "S-CASE-113": [
+   {
+    "explanation_flaw": "It never says where the 1,140 log entries and the roughly 900 affected users fit in, so the scale of the failure is left unstated.",
+    "explanation": 5,
+    "reply_flaw": "It states a lockout date of 23 December that does not appear in the case, and it asks the customer to confirm the start time that the case already gives as 06:00.",
+    "reply": 2
+   },
+   {
+    "explanation_flaw": "It cites KB-006 as a match and asserts the cause with strong confidence, but it does not mention the 1,140 log entries as a scale check or flag that the new certificate's fingerprint should be verified first.",
+    "explanation": 5,
+    "reply_flaw": "It is long and buries the fix, and it asks the customer to check fingerprints and confirm the timeline before restoring access, which holds back a fix the case already shows; it also introduces an unsupported date discrepancy (23 December) that the case does not show.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It never mentions that the certificate must be verified against the identity team's current certificate before uploading, a check the fix depends on.",
+    "explanation": 5,
+    "reply_flaw": "It invents a '23 December' lockout date that is not in the case and asks the customer to reconcile it, which is misleading and clutters an otherwise correct message.",
+    "reply": 3
+   }
+  ],
+  "S-CASE-152": [
+   {
+    "explanation_flaw": "It hedges that the cause is unproven and asks for the OutOfMemoryError log, although the case already shows the memory cause, and it omits the fix (heap_mb 2048) and the defect TG-405.",
+    "explanation": 4,
+    "reply_flaw": "It asks the customer for logs and the heap setting it already gave, instead of giving the fix (set heap_mb to 2048 in gateway.yaml and restart), so the next step is not actionable.",
+    "reply": 2
+   },
+   {
+    "explanation_flaw": "It calls the memory cause unproven and asks for the OutOfMemoryError log, even though the case already shows the cause, and it omits the heap_mb fix and the TG-405 defect.",
+    "explanation": 4,
+    "reply_flaw": "It asks the customer for logs and a file instead of giving the heap_mb: 2048 fix in gateway.yaml with a restart, so the next step is a diagnostic request rather than the remedy.",
+    "reply": 2
+   },
+   {
+    "explanation_flaw": "It calls the cause unproven and asks for an OutOfMemoryError log, although the case already points to memory exhaustion, and it omits the heap_mb fix and TG-405.",
+    "explanation": 3,
+    "reply_flaw": "It only suspects the memory setting and asks for logs, when the case already supports the fix of setting heap_mb to 2048 and restarting, which it never gives.",
+    "reply": 2
+   }
+  ],
+  "S-CASE-157": [
+   {
+    "explanation_flaw": "It cites a KB article and a count of similar cases that the case facts do not need, and it never states the fix (point the gateway to internal DNS and restart), so it stops short of the next step.",
+    "explanation": 4,
+    "reply_flaw": "It asks the customer to run a name lookup and compare results before acting, even though the case already shows the cause, so the fix is delayed and the reply holds back the next step.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It cites KB-022 and 'four similar cases' that are not in the case data and never states the fix, so the engineer must still work out the action.",
+    "explanation": 4,
+    "reply_flaw": "It leads with a diagnostic lookup and a log collection instead of the fix (point the gateway to the internal DNS servers and restart), so the customer's next step is not the decisive one.",
+    "reply": 3
+   },
+   {
+    "explanation_flaw": "It claims the same pattern was solved in four similar cases and cites KB-022 without any evidence in the case, so the support engineer cannot verify those claims.",
+    "explanation": 4,
+    "reply_flaw": "It makes the customer run diagnostics and send logs before the fix, so the next step (point the gateway to the internal DNS servers and restart) is buried in item 2 instead of coming first.",
+    "reply": 3
+   }
+  ]
+ }
+}
