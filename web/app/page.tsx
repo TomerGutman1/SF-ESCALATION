@@ -102,7 +102,7 @@ function CaseList({ runs, open }: { runs: Run[]; open: (id: string) => void }) {
   return (
     <>
       <h1>Escalated cases</h1>
-      <p>The agent investigated these cases. Open one to read what it found and decide what is written to Salesforce.</p>
+      <p>The agent investigated these cases. Open one to read what it found and decide what is written to Salesforce. <a href="runs/">See how each run went</a></p>
       {runs.length === 0 && <p className="card">No cases yet. A case shows up here when the agent has finished its investigation.</p>}
       <ul className="cases">
         {[...runs].sort((a, b) => Number(waiting(b) > 0) - Number(waiting(a) > 0)).map((run) => {

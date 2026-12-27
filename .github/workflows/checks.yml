@@ -18,7 +18,7 @@ jobs:
         options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -53,6 +53,10 @@ jobs:
         run: node --test supabase/tests/verify.test.ts
       - name: Screen
         working-directory: web
+        env:
+          # The build needs an address, but calls nothing.
+          NEXT_PUBLIC_SUPABASE_URL: https://desk.test
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: test
         run: npm ci && npm test && npm run build
   image:
     runs-on: ubuntu-latest
