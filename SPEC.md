@@ -89,6 +89,16 @@ The test set is 40 invented cases with known answers, written before the agent i
 | Time per case | Same 10 cases by hand and with the agent | Half the manual time |
 | Cost per case | From traces | Under $0.25 |
 
+Three more measures cover how the agent works, not only its answer:
+
+| Measure | How it is checked | Target |
+| --- | --- | --- |
+| Tool path | The trace is compared with the tools the case needs. Missing and needless calls both count | Set after the first full run |
+| Consistency | Each case runs 3 times. Share of cases with the same cause every time | Set after the first full run |
+| Explanation and reply quality | A judge model scores them, after its scores are compared with ratings by a person (step 8) | Set after the comparison |
+
+Repeated runs raise the cost of an eval, so a quick check runs each case once.
+
 Every change to a prompt, model or tool runs the full set, and the scores are kept so versions can be compared.
 
 ## Build plan
@@ -96,13 +106,13 @@ Every change to a prompt, model or tool runs the full set, and the scores are ke
 Each step ends with a check. The next step starts only after the check passes.
 
 1. **Salesforce org.** Open a Developer Edition org, create the restricted user and the app credentials. *Check: a script reads one Case through the API.*
-2. **Sample data.** Load 15 accounts, contracts, renewals, about 150 cases and 30 articles for an invented company. *Check: storage stays under 5 MB and one account shows a full story.*
+2. **Sample data.** Load 15 accounts, contracts, renewals and about 150 cases for customers of an invented company, Tidegate, and write its 30 articles. *Check: storage stays under 5 MB and one account shows a full story.*
 3. **MCP server, reading.** Build the five read tools. *Check: Claude Code answers three questions about a case through the server.*
-4. **Eval set.** Write the 40 cases and the scoring script. *Check: a deliberately bad answer scores low.*
+4. **Eval set.** Write the 40 cases and the scoring script, with the tool-path and consistency measures. *Check: a deliberately bad answer scores low.*
 5. **Agent.** Build the LangGraph flow up to the brief. *Check: first full eval score is recorded.*
 6. **Approval and writing.** Add the pause, the write tool and its server-side check. *Check: a write without approval is refused.*
 7. **Screen.** Build the brief and approval page in Next.js. *Check: someone who has not seen the project can approve a case unaided.*
-8. **Measure and improve.** Tune against the eval set and time 10 cases by hand. *Check: the results table is filled with real numbers.*
+8. **Measure and improve.** Tune against the eval set, add the judge model and time 10 cases by hand. *Check: the results table is filled with real numbers.*
 9. **Publish.** Clean repository, README with results, and a two-minute video. *Check: a clean machine can run it from the README.*
 
 
@@ -113,9 +123,15 @@ Each step ends with a check. The next step starts only after the check passes.
 
 ## Decided in step 1
 
-- **Entitlements:** the org includes Entitlement Management and it is on, so no custom response-deadline field is needed.
+- **Entitlements:** the org includes Entitlement Management. Step 2 changed how the deadline is stored, see below.
 - **Sign-in for the background user:** an External Client App with the OAuth client credentials flow, running as the restricted user. New connected apps can no longer be created by default.
 - **Known gap:** the restricted user cannot delete accounts, cases or case comments, but Salesforce lets it delete tasks it created itself. No tool offers a delete. Decide in step 6 whether to block it in Salesforce as well.
+
+## Decided in step 2
+
+- **Response deadline:** a custom field, `Response_Due__c`. An entitlement milestone counts from the time a record is created, and invented cases are all created on the day they are loaded, so its deadlines would be wrong. The real report and escalation times are in custom fields for the same reason.
+- **Articles:** they live in the repository and go straight into pgvector in step 3. Salesforce Knowledge is not enabled in the org, and the agent searches pgvector in any case.
+- **Open cases:** the 40 eval cases are part of the 150, so the agent reads them through the same tools as any other case. The answers are not in Salesforce.
 
 ## Open questions
 

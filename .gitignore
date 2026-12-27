@@ -35,3 +35,7 @@ pnpm-debug.log*
 .DS_Store
 .idea/
 .vscode/
+
+# Salesforce CLI
+.sf/
+.sfdx/

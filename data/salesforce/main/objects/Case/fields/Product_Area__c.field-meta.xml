@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Product_Area__c</fullName>
+    <description>Part of the product. Set when the case is solved.</description>
+    <label>Product Area</label>
+    <length>40</length>
+    <type>Text</type>
+</CustomField>
