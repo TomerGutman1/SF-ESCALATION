@@ -160,7 +160,7 @@ Each step ends with a check. The next step starts only after the check passes.
 - **What is written:** `apply_approved_action` takes only an action id. The case and the text come from the recorded approval, so neither the model nor a changed prompt can alter them.
 - **No double writes:** the action id is the unique key. The server claims the action first, and a retry looks for the record of the earlier try before it writes.
 - **Resuming is not approving:** when a paused run goes on, it reads the decisions from the database and ignores the value it was resumed with.
-- **Paused runs** are kept in a local SQLite file for now, because the cloud session cannot reach the Postgres port. Move them to Postgres when the agent is hosted.
+- **Paused runs** were kept in a local SQLite file. They are now in Postgres, see "Automatic runs".
 - **Tasks the agent created:** the restricted user can still delete them. Accepted, because no tool offers a delete and the credentials stay in the server.
 
 ## Decided in step 7
@@ -169,7 +169,24 @@ Each step ends with a check. The next step starts only after the check passes.
 - **Sign-in:** a link by email. The free Supabase mailer writes only to members of the Supabase team, so another approver needs an own mail service or a place in that team.
 - **Decisions are final,** so approve and reject each ask once more.
 - **Facts above the brief** (deadline, revenue, customer) come from the tool results, not from the model.
-- **Writing after an approval** happens when the run is resumed by hand. Make it automatic when the agent is hosted.
+- **Writing after an approval** happened when the run was resumed by hand. See "Automatic runs" for the change.
+
+## Automatic runs
+
+Built, and tested part by part. The full check is still open: a person escalates a case, approves on the screen, and the task appears in Salesforce with no command run.
+
+1. A change of `IsEscalated` to true starts an Apex trigger. A queued Apex job sends the event, signed with ECDSA P-256, and tries up to five times.
+2. The Supabase function `case-escalated` checks the signature and that the message is at most ten minutes old, and puts the event in `public.jobs`.
+3. The database wakes the hosted agent, at once and again every minute while work is left. The call carries no data and no secret.
+4. The agent claims the job, asks Salesforce whether the case is really escalated, investigates, and pauses.
+5. A decision wakes the agent again. It writes through `apply_approved_action`, and the approval check there did not change.
+
+- **Why Apex and not a Flow or Change Data Capture:** Apex can sign the message, and the check needs only a public key on our side. The private key is in a protected custom metadata record that the restricted user cannot read.
+- **Duplicates:** an event id is stored once, and a case can have only one open job.
+- **Only an update counts.** A case that is created already escalated starts nothing, so loading the sample data does not start 70 runs.
+- **Limits on cost:** at most 20 new runs a day, and a job stops after five failed tries.
+- **Paused runs** are in the Postgres schema `checkpoints`. The agent signs in with the role `desk_agent`, which can use that schema and cannot read the approvals.
+- **Hosting:** Render, free plan. It sleeps after 15 minutes without a call, so the first case waits about a minute more. Render does not advise this plan for production.
 
 ## First eval scores (step 5)
 

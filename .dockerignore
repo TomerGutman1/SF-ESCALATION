@@ -1,0 +1,7 @@
+*
+!agent/*.py
+!agent/requirements.txt
+!mcp-server/package.json
+!mcp-server/package-lock.json
+!mcp-server/src
+!scripts/read_case.py

@@ -8,4 +8,4 @@ npm test
 NEXT_PUBLIC_SUPABASE_URL=... NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=... npm run dev
 ```
 
-A push to `main` publishes it to GitHub Pages. An approved change is written when the agent continues: `python agent/run.py --resume RUN_ID`.
+A push to `main` publishes it to GitHub Pages. The hosted agent writes an approved change after the decision.

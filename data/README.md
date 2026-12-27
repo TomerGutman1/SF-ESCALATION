@@ -5,7 +5,7 @@ Everything here is invented. Tidegate, its product, its customers and all people
 - `accounts.json`, `causes.json`, `open_cases.json`, `general_articles.json`: the source texts.
 - `generate.py`: builds the full set. The same input always gives the same records.
 - `load.py`: writes the set to a Developer Edition org and checks the result.
-- `salesforce/`: the custom fields and the two permission sets.
+- `salesforce/`: the custom fields, the two permission sets, and the Apex code that reports an escalated case. The code sends nothing until the org has a record `Main` of `Escalation_Desk_Setting__mdt`, which holds the private key and is never committed.
 
 ```sh
 python3 -m unittest discover -s data/tests

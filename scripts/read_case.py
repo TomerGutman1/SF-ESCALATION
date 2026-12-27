@@ -33,6 +33,10 @@ def get_token(login_url, client_id, client_secret):
     return request_json(urllib.request.Request(f"{login_url}/services/oauth2/token", data=body))
 
 
+def sign_in():
+    return get_token(os.environ["SF_LOGIN_URL"].rstrip("/"), os.environ["SF_CLIENT_ID"], os.environ["SF_CLIENT_SECRET"])
+
+
 def build_query(case_number=None):
     query = "SELECT CaseNumber, Subject, Status, Priority, IsEscalated, Account.Name FROM Case"
     if case_number is not None:

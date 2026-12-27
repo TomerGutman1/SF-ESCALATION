@@ -25,6 +25,8 @@ An agent that investigates escalated Salesforce support cases and prepares a fix
 - Step 7 (screen): live at https://tomergutman1.github.io/SF-ESCALATION/. The owner approved the first action there on 2026-12-27, and exactly that task was written to Salesforce. The check itself, a person who has not seen the project, is still open.
 - Step 8 (measure and improve) is in progress. The proof rule was changed and measured with Haiku, 3 runs. 20 new cases in `evals/new_cases.json` confirm it; never tune on them. The judge model (`evals/judge.py`) was compared only with ratings by Claude, not by a person; never call it human-calibrated. Still open: ratings by a person, and timing 10 cases by hand.
 
+- Now in work: the parts that the owner ordered on 2026-12-27, one at a time, with a stop for approval after each check. Part 1 is the automatic run ("Automatic runs" in `SPEC.md`). It is built; its full check is still open.
+
 Update this section when a step is finished.
 
 ## Stack
@@ -32,6 +34,8 @@ Update this section when a step is finished.
 - `agent/`: Python, LangGraph, FastAPI
 - `mcp-server/`: TypeScript, Node.js, MCP SDK
 - `web/`: Next.js
+- `supabase/`: migrations, functions and their tests
+- `Dockerfile`: the hosted agent, on Render
 - `evals/`: cases as JSON, scoring in Python
 - `data/`: scripts that load invented sample data into Salesforce
 - PostgreSQL with pgvector on Supabase. Traces in Langfuse.
@@ -59,6 +63,7 @@ Create a folder only when its step begins.
 - `AGENT_ANTHROPIC_API_KEY`, `AGENT_MODEL`: the model behind the agent, through the Claude API. Never name the key `ANTHROPIC_API_KEY`: Claude Code would use it for its own work and bill it.
 - `OPENROUTER_API_KEY`: the fallback, used only when there is no Claude API key
 - `DESK_TOKEN`: lets the agent propose and carry out actions. The database stores only its SHA-256, in `public.server_tokens`.
+- `DATABASE_URL`: Postgres with the role `desk_agent`, for the saved state of the runs. Only `agent/service.py` needs it.
 - `AS_OF`: the "today" of the sample data, `2026-12-27T09:00:00Z`
 
 Others are added when their step needs them.
