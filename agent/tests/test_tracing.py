@@ -24,7 +24,8 @@ async def test_the_trace_follows_a_job_to_the_pause_and_the_write():
     graph = build_graph(model(), TOOLS, queue, InMemorySaver())
     await do_job(queue, graph)
     assert names(queue, "desk.step") == ["gather", "investigate", "use_tools", "investigate", "write_brief", "propose", "wait_for_decisions"]
-    assert names(queue, "gen_ai.tool.name")[:2] == ["get_case_context", "get_revenue_exposure"]
+    # The two first tools run at the same time, so either can end first.
+    assert sorted(names(queue, "gen_ai.tool.name")[:2]) == ["get_case_context", "get_revenue_exposure"]
     assert queue.spans[-2]["attributes"]["desk.paused"]
     assert queue.spans[-1]["name"] == ROOT and queue.spans[-1]["attributes"]["desk.result"] == "waiting"
     assert not any(span["error"] for span in queue.spans)

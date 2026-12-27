@@ -52,7 +52,7 @@ The user is a support engineer or team lead who owns an escalated case. They ope
 | Salesforce | Free Developer Edition org | Includes Cases, API access and Flow |
 | Data | PostgreSQL on Supabase with pgvector | Holds paused runs, search over cases and articles, and approvals |
 | Screen | Next.js | Shows the brief, the evidence and approve, edit or reject buttons |
-| Tracing | Langfuse | Records every step, its cost and its time |
+| Tracing | Spans in PostgreSQL | Records every step, its cost and its time, next to the approvals. See "Traces" |
 | Engineering tracker | GitHub Issues | A free second system, so the agent works across tools |
 
 **Why not Salesforce’s own MCP servers?** They are generally available and cover reads and writes, but they run only as a signed-in user, with no service account ([DialMCP](https://dialmcp.com/blog/salesforce-mcp)). Their writes also go straight to live records ([The Finance Stack](https://www.thefinancestack.com/ai-finance/connectors/salesforce-mcp)). This project needs a background run and an approval gate.
@@ -187,6 +187,18 @@ The check passed on 2026-12-27. The owner escalated case 00001207 in Salesforce 
 - **Limits on cost:** at most 20 new runs a day, and a job stops after five failed tries.
 - **Paused runs** are in the Postgres schema `checkpoints`. The agent signs in with the role `desk_agent`, which can use that schema and cannot read the approvals.
 - **Hosting:** Render, free plan. It sleeps after 15 minutes without a call, so the first case waits about a minute more. Render does not advise this plan for production.
+
+## Traces
+
+Each try of a job is a trace in `public.spans`: a span for the try, each graph step, each model call and each tool call, with its time, cost and error. Approvers read them on the page `/runs/`, which names the call that made a run fail.
+
+- **Why not Langfuse:** the metrics page must lead every number back to a stored row, next to the approvals and with the same access rules. One table does that without a second service and its keys. The price is that we build the view ourselves.
+- **Standard names:** the attributes follow the [OpenTelemetry conventions for generative AI](https://github.com/open-telemetry/semantic-conventions-genai), read on 2026-12-27, so that an export to a tracing tool stays possible. No export is built or tested. The conventions are still in development and have no name for cost, so cost is a column.
+- **Limits:** a tool result is cut at 1,000 characters. A trace that cannot be stored is logged and does not stop the run.
+
+## Checks on every change
+
+`.github/workflows/checks.yml` runs on each push to `main` and each pull request, with no model and no secret: the database rules on an empty PostgreSQL, the agent, a paused run that continues after a restart, the scoring, the MCP server with its approval check, the event signature, the screen, and the build of the container.
 
 ## First eval scores (step 5)
 
