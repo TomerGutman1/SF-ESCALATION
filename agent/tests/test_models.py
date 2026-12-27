@@ -107,8 +107,13 @@ def test_cost_counts_the_cache_and_the_long_prompt_price():
     def message(**usage):
         return AIMessage("", response_metadata={"usage": usage})
 
-    opus = models.ClaudeModel("claude-opus-5-6", "x")
+    sonnet = models.ClaudeModel("claude-sonnet-5-6", "x")
     usage = {"input_tokens": 1000, "cache_creation_input_tokens": 2000, "cache_read_input_tokens": 10000, "output_tokens": 500}
-    assert opus.cost_of(message(**usage)) == pytest.approx((4 * 1000 + 5 * 2000 + 0.2 * 10000 + 20 * 500) / 1e6)
+    assert sonnet.cost_of(message(**usage)) == pytest.approx((2 * 1000 + 2.5 * 2000 + 0.1 * 10000 + 10 * 500) / 1e6)
     haiku = models.ClaudeModel("claude-haiku-5-5", "x")
     assert haiku.cost_of(message(input_tokens=100_001, output_tokens=0)) == pytest.approx(0.0500005)
+
+
+def test_opus_is_refused():
+    with pytest.raises(ValueError, match="no price"):
+        models.ClaudeModel("claude-opus-5-6", "x")

@@ -15,8 +15,8 @@ from brief import Brief
 
 # US dollars per million tokens: input, 5 minute cache write, cache read, output.
 # From https://platform.claude.com/docs/en/about-claude/pricing on 2026-12-27.
+# Opus is left out on purpose, because the owner does not want to pay for it. A model without a price is refused.
 CLAUDE_PRICES = {
-    "claude-opus-5-6": (4, 5, 0.20, 20),
     "claude-sonnet-5-6": (2, 2.5, 0.10, 10),
     "claude-haiku-5-5": (0.10, 0.125, 0.01, 0.50),
 }
