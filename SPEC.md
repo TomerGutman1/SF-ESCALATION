@@ -163,6 +163,14 @@ Each step ends with a check. The next step starts only after the check passes.
 - **Paused runs** are kept in a local SQLite file for now, because the cloud session cannot reach the Postgres port. Move them to Postgres when the agent is hosted.
 - **Tasks the agent created:** the restricted user can still delete them. Accepted, because no tool offers a delete and the credentials stay in the server.
 
+## Decided in step 7
+
+- **Hosting:** the screen is a static Next.js site on GitHub Pages. It needs no server, because the browser talks to Supabase and the database checks every permission.
+- **Sign-in:** a link by email. The free Supabase mailer writes only to members of the Supabase team, so another approver needs an own mail service or a place in that team.
+- **Decisions are final,** so approve and reject each ask once more.
+- **Facts above the brief** (deadline, revenue, customer) come from the tool results, not from the model.
+- **Writing after an approval** happens when the run is resumed by hand. Make it automatic when the agent is hosted.
+
 ## First eval scores (step 5)
 
 Measured on 2026-12-27 with the code at `283c5e0`, before any tuning. All 50 cases, one run each. The scores per case are in `evals/results/`.

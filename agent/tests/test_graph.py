@@ -143,6 +143,7 @@ class FakeApprovals:
 
     async def propose(self, run_id, case_number, brief):
         self.proposals += 1
+        self.brief = brief
         self.stored = [{"id": f"a{i}", "type": a["type"], "status": "proposed"} for i, a in enumerate(brief["actions"])]
         return [dict(a) for a in self.stored]
 
@@ -163,6 +164,9 @@ async def test_pauses_until_every_action_is_decided_and_writes_only_the_approved
     config = {"configurable": {"thread_id": "1"}}
     state = await graph.ainvoke({"case_number": "1", "run_id": "1"}, config)
     assert state["__interrupt__"][0].value["waiting_for"] == ["a0", "a1"] and "writes" not in state
+
+    # The screen gets the facts of the tools, not of the model.
+    assert approvals.brief["facts"] == {"link": "https://sf/1", "amount_at_stake": 24000}
 
     # Resuming with "yes" is not an approval.
     state = await graph.ainvoke(Command(resume=True), config)

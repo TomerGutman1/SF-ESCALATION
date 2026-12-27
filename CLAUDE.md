@@ -22,6 +22,7 @@ An agent that investigates escalated Salesforce support cases and prepares a fix
 - Step 4 (eval set): the check passed on 2026-12-27. `evals/cases.json` has the answers and `evals/score.py` scores a run.
 - Step 5 (agent): the check passed on 2026-12-27. The first full eval scores of three models are in `SPEC.md` and `evals/results/`. The model is `claude-sonnet-5-6`. The prompt has not been tuned yet.
 - Step 6 (approval and writing): the check passed on 2026-12-27. A write without approval is refused by the real server, database and org. Writing after a real approval is tested only with stand-ins; try it with the first approval in step 7.
+- Step 7 (screen) is in progress. The page is in `web/` and is published to GitHub Pages. It still needs the first sign-in, the first approver and the first real approval.
 
 Update this section when a step is finished.
 

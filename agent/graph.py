@@ -20,6 +20,8 @@ MAX_ROUNDS = 5
 MAX_BRIEFS = 2
 FIRST_TOOLS = ("get_case_context", "get_revenue_exposure")
 WRITE_TOOL = "apply_approved_action"
+CASE_FACTS = ("subject", "description", "status", "priority", "account", "contact", "response_deadline", "link")
+REVENUE_FACTS = ("amount_at_stake", "currency", "next_renewal_date")
 
 RULES = """You investigate one escalated support case for a support engineer at Tidegate, a data integration platform.
 
@@ -133,7 +135,7 @@ def build_graph(model, tools, approvals=None, checkpointer=None):
 
     async def propose(state: State):
         # The person who decides also sees the problems that the last try did not solve.
-        brief = {**state["brief"], "problems": state["problems"]}
+        brief = {**state["brief"], "problems": state["problems"], "facts": case_facts(state["trace"])}
         return {"actions": await approvals.propose(state["run_id"], state["case_number"], brief)}
 
     async def wait_for_decisions(state: State):
@@ -173,6 +175,16 @@ def build_graph(model, tools, approvals=None, checkpointer=None):
     graph.add_conditional_edges("wait_for_decisions", after_actions, ["wait_for_decisions", "apply"])
     graph.add_edge("apply", END)
     return graph.compile(checkpointer=checkpointer)
+
+
+def case_facts(trace):
+    """What the screen shows above the brief. It comes from the tools, not from the model."""
+    facts = {}
+    for call, wanted in zip(trace, (CASE_FACTS, REVENUE_FACTS)):
+        if not call["error"]:
+            result = json.loads(call["result"])
+            facts.update({name: result[name] for name in wanted if name in result})
+    return facts
 
 
 def check_brief(brief, trace):
