@@ -14,8 +14,9 @@ An agent that investigates escalated Salesforce support cases and prepares a fix
 
 ## Current state
 
-- Step 1 (Salesforce org) is in progress. The Developer Edition org exists.
-- Still open in step 1: check licences and Entitlements, create the restricted user, create the app credentials, read one Case with a script.
+- Step 1 (Salesforce org): the check passed on 2026-12-27. `scripts/read_case.py` read one invented Case as the restricted user.
+- The restricted user is `Escalation Agent` (Salesforce Integration licence). Its access comes from the permission set `Escalation Agent Access`.
+- Step 2 (sample data) is next. It starts after I confirm step 1.
 
 Update this section when a step is finished.
 

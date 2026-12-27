@@ -111,8 +111,12 @@ Each step ends with a check. The next step starts only after the check passes.
 - **Small free org.** It holds 5 MB of data, and it is deleted if left inactive for about two weeks after the warning email ([Techila](https://techilaservices.com/insights/create-salesforce-developer-account)). It allows 15,000 API requests a day ([OneProfile](https://www.getoneprofile.ai/tools/salesforce-api-rate-limits)).
 - **“Salesforce already sells this.”** Agentforce can manage cases and call outside systems, at $2 a conversation or by credits ([Techila](https://techilaservices.com/insights/agentforce-service-agent)). What this project adds: evidence for every claim, revenue at stake, approval outside the model, and published evals.
 
+## Decided in step 1
+
+- **Entitlements:** the org includes Entitlement Management and it is on, so no custom response-deadline field is needed.
+- **Sign-in for the background user:** an External Client App with the OAuth client credentials flow, running as the restricted user. New connected apps can no longer be created by default.
+- **Known gap:** the restricted user cannot delete accounts, cases or case comments, but Salesforce lets it delete tasks it created itself. No tool offers a delete. Decide in step 6 whether to block it in Salesforce as well.
+
 ## Open questions
 
-- Does the free org include Entitlements? If not, a custom response-deadline field replaces them.
-- Which sign-in method suits the background user? Decide in step 1.
 - Which model gives the best score per dollar? Decide in step 5.
