@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "escalation-desk": {
+      "command": "node",
+      "args": ["mcp-server/src/index.ts"]
+    }
+  }
+}

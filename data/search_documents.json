@@ -4,14 +4,14 @@
   "kind": "case",
   "title": "All sync jobs fail since our certificate renewal",
   "area": "Security",
-  "body": "Every job against the rights database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for rights.merrowby.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on rights.merrowby.example, then rerun the failed jobs."
+  "body": "Every job against the rights database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for the customer host. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on the customer host, then rerun the failed jobs."
  },
  {
   "id": "CASE-002",
   "kind": "case",
   "title": "Gateway refuses our new certificate",
   "area": "Gateway",
-  "body": "The gateway will not talk to the measurement database since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for measure.lumenor.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+  "body": "The gateway will not talk to the measurement database since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for the customer host. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
  },
  {
   "id": "CASE-003",
@@ -109,14 +109,14 @@
   "kind": "case",
   "title": "Our endpoint refuses all webhooks",
   "area": "Webhooks",
-  "body": "Our endpoint answers 401 to every webhook since yesterday.\nSupport: Delivery log: 401 from erp.drayfield.example for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
+  "body": "Our endpoint answers 401 to every webhook since yesterday.\nSupport: Delivery log: 401 from the customer host for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
  },
  {
   "id": "CASE-017",
   "kind": "case",
   "title": "Webhooks stopped arriving",
   "area": "Webhooks",
-  "body": "We get no webhooks at all. The subscription shows Disabled.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to wms.halden.example, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
+  "body": "We get no webhooks at all. The subscription shows Disabled.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to the customer host, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
  },
  {
   "id": "CASE-018",
@@ -151,7 +151,7 @@
   "kind": "case",
   "title": "Gateway connects to the wrong server",
   "area": "Network",
-  "body": "The gateway cannot reach the trial system since our network team made changes.\nSupport: On the gateway host, trials.kestvale.example resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
+  "body": "The gateway cannot reach the trial system since our network team made changes.\nSupport: On the gateway host, the customer host resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
  },
  {
   "id": "CASE-023",
@@ -179,14 +179,14 @@
   "kind": "case",
   "title": "TLS errors on every connection to our ERP",
   "area": "Security",
-  "body": "Connections to the trial system fail during the TLS handshake. Browsers open the same address without a warning.\nSupport: Connector log: `unable to get local issuer certificate` for trials.kestvale.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on trials.kestvale.example, then rerun the failed jobs."
+  "body": "Connections to the trial system fail during the TLS handshake. Browsers open the same address without a warning.\nSupport: Connector log: `unable to get local issuer certificate` for the customer host. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on the customer host, then rerun the failed jobs."
  },
  {
   "id": "CASE-027",
   "kind": "case",
   "title": "Gateway offline to ERP after certificate change",
   "area": "Gateway",
-  "body": "Only the on-premises gateway fails. Cloud connectors reach the policy system with the same certificate.\nSupport: Gateway log: `pinned fingerprint mismatch` for policy.quillon.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+  "body": "Only the on-premises gateway fails. Cloud connectors reach the policy system with the same certificate.\nSupport: Gateway log: `pinned fingerprint mismatch` for the customer host. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
  },
  {
   "id": "CASE-028",
@@ -284,14 +284,14 @@
   "kind": "case",
   "title": "Webhook signature check fails",
   "area": "Webhooks",
-  "body": "The signature we compute no longer matches the one in the header.\nSupport: Delivery log: 401 from crm.velmora.example for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
+  "body": "The signature we compute no longer matches the one in the header.\nSupport: Delivery log: 401 from the customer host for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
  },
  {
   "id": "CASE-042",
   "kind": "case",
   "title": "Webhook subscription is disabled",
   "area": "Webhooks",
-  "body": "Events stopped after a busy day. We did not change the endpoint.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to lims.corvane.example, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
+  "body": "Events stopped after a busy day. We did not change the endpoint.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to the customer host, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
  },
  {
   "id": "CASE-043",
@@ -326,7 +326,7 @@
   "kind": "case",
   "title": "ERP not reachable after network change",
   "area": "Network",
-  "body": "Connections from the gateway to the policy system are refused. From other machines they work.\nSupport: On the gateway host, policy.quillon.example resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
+  "body": "Connections from the gateway to the policy system are refused. From other machines they work.\nSupport: On the gateway host, the customer host resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
  },
  {
   "id": "CASE-048",
@@ -354,14 +354,14 @@
   "kind": "case",
   "title": "TLS errors on every connection to our ERP",
   "area": "Security",
-  "body": "Every job against the usage database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for usage.sundrel.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on usage.sundrel.example, then rerun the failed jobs."
+  "body": "Every job against the usage database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for the customer host. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on the customer host, then rerun the failed jobs."
  },
  {
   "id": "CASE-052",
   "kind": "case",
   "title": "Gateway offline to ERP after certificate change",
   "area": "Gateway",
-  "body": "The gateway will not talk to the ordering system since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for orders.brightwater.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+  "body": "The gateway will not talk to the ordering system since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for the customer host. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
  },
  {
   "id": "CASE-053",
@@ -459,14 +459,14 @@
   "kind": "case",
   "title": "Webhook signature check fails",
   "area": "Webhooks",
-  "body": "Our endpoint answers 401 to every webhook since yesterday.\nSupport: Delivery log: 401 from lims.corvane.example for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
+  "body": "Our endpoint answers 401 to every webhook since yesterday.\nSupport: Delivery log: 401 from the customer host for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
  },
  {
   "id": "CASE-067",
   "kind": "case",
   "title": "Webhook subscription is disabled",
   "area": "Webhooks",
-  "body": "We get no webhooks at all. The subscription shows Disabled.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to crm.velmora.example, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
+  "body": "We get no webhooks at all. The subscription shows Disabled.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to the customer host, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
  },
  {
   "id": "CASE-068",
@@ -501,7 +501,7 @@
   "kind": "case",
   "title": "ERP not reachable after network change",
   "area": "Network",
-  "body": "The gateway cannot reach the lab system since our network team made changes.\nSupport: On the gateway host, lims.corvane.example resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
+  "body": "The gateway cannot reach the lab system since our network team made changes.\nSupport: On the gateway host, the customer host resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
  },
  {
   "id": "CASE-073",
@@ -529,14 +529,14 @@
   "kind": "case",
   "title": "All sync jobs fail since our certificate renewal",
   "area": "Security",
-  "body": "Connections to the ordering system fail during the TLS handshake. Browsers open the same address without a warning.\nSupport: Connector log: `unable to get local issuer certificate` for orders.brightwater.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on orders.brightwater.example, then rerun the failed jobs."
+  "body": "Connections to the ordering system fail during the TLS handshake. Browsers open the same address without a warning.\nSupport: Connector log: `unable to get local issuer certificate` for the customer host. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on the customer host, then rerun the failed jobs."
  },
  {
   "id": "CASE-077",
   "kind": "case",
   "title": "Gateway refuses our new certificate",
   "area": "Gateway",
-  "body": "Only the on-premises gateway fails. Cloud connectors reach the asset system with the same certificate.\nSupport: Gateway log: `pinned fingerprint mismatch` for assets.ostrel.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+  "body": "Only the on-premises gateway fails. Cloud connectors reach the asset system with the same certificate.\nSupport: Gateway log: `pinned fingerprint mismatch` for the customer host. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
  },
  {
   "id": "CASE-078",
@@ -634,14 +634,14 @@
   "kind": "case",
   "title": "Our endpoint refuses all webhooks",
   "area": "Webhooks",
-  "body": "The signature we compute no longer matches the one in the header.\nSupport: Delivery log: 401 from stock.pinemark.example for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
+  "body": "The signature we compute no longer matches the one in the header.\nSupport: Delivery log: 401 from the customer host for every event. The signing secret was rotated in the dashboard an hour before the first failure.\nCause: Webhook deliveries are refused after the signing secret was rotated. Fix: Copy the current signing secret from the dashboard to the receiving endpoint, then resend the failed events."
  },
  {
   "id": "CASE-092",
   "kind": "case",
   "title": "Webhooks stopped arriving",
   "area": "Webhooks",
-  "body": "Events stopped after a busy day. We did not change the endpoint.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to assets.ostrel.example, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
+  "body": "Events stopped after a busy day. We did not change the endpoint.\nSupport: Delivery log: 20 deliveries in a row with `timeout after 10 s` to the customer host, then `subscription disabled`.\nCause: A webhook is switched off after repeated slow answers. Fix: Answer with 200 at once and process the event in the background, then enable the subscription again."
  },
  {
   "id": "CASE-093",
@@ -676,7 +676,7 @@
   "kind": "case",
   "title": "Gateway connects to the wrong server",
   "area": "Network",
-  "body": "Connections from the gateway to the CRM are refused. From other machines they work.\nSupport: On the gateway host, crm.velmora.example resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
+  "body": "Connections from the gateway to the CRM are refused. From other machines they work.\nSupport: On the gateway host, the customer host resolves to a public address. Internal machines get the private address.\nCause: Gateway reaches the wrong server after an internal DNS change. Fix: Point the gateway host to the internal DNS servers and restart the gateway."
  },
  {
   "id": "CASE-098",
@@ -704,14 +704,14 @@
   "kind": "case",
   "title": "All sync jobs fail since our certificate renewal",
   "area": "Security",
-  "body": "Every job against the customs database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for customs.fennick.example. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on customs.fennick.example, then rerun the failed jobs."
+  "body": "Every job against the customs database stopped right after we installed a renewed certificate.\nSupport: Connector log: `unable to get local issuer certificate` for the customer host. The server sends only the leaf certificate.\nCause: Sync fails after a certificate renewal because the intermediate certificate is missing. Fix: Install the full certificate chain, including the intermediate certificate, on the customer host, then rerun the failed jobs."
  },
  {
   "id": "CASE-102",
   "kind": "case",
   "title": "Gateway refuses our new certificate",
   "area": "Gateway",
-  "body": "The gateway will not talk to the stock system since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for stock.pinemark.example. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
+  "body": "The gateway will not talk to the stock system since the certificate was replaced. The chain was checked and is complete.\nSupport: Gateway log: `pinned fingerprint mismatch` for the customer host. `gateway.yaml` still lists the previous fingerprint.\nCause: Gateway rejects a renewed certificate because the old fingerprint is pinned. Fix: Replace the value of `tls.pinned_fingerprint` in `gateway.yaml` with the new fingerprint and restart the gateway."
  },
  {
   "id": "CASE-103",

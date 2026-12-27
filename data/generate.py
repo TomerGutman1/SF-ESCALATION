@@ -157,13 +157,17 @@ def build():
 
 def search_documents(data):
     """Texts for the search index: solved cases and articles. Open cases are left out."""
+    hosts = {account["key"]: account["host"] for account in data["accounts"]}
     documents = [
         {
             "id": case["id"],
             "kind": "case",
             "title": case["subject"],
             "area": case["area"],
-            "body": "\n".join([case["description"], case["comments"][0], case["resolution"]]),
+            # Host names tell which customer it was, so they stay out of the index.
+            "body": "\n".join([case["description"], case["comments"][0], case["resolution"]]).replace(
+                hosts[case["account"]], "the customer host"
+            ),
         }
         for case in data["cases"]
         if case["resolution"]
@@ -172,5 +176,11 @@ def search_documents(data):
 
 
 if __name__ == "__main__":
-    text = json.dumps(search_documents(build()), indent=1, ensure_ascii=False)
+    sample = build()
+    text = json.dumps(search_documents(sample), indent=1, ensure_ascii=False)
     (HERE / "search_documents.json").write_text(text + "\n", encoding="utf-8")
+    # One page for each article, so that evidence can link to it.
+    (HERE / "articles").mkdir(exist_ok=True)
+    for article in sample["articles"]:
+        page = f"# {article['title']}\n\n{article['id']} · {article['area']}\n\n" + article["body"].replace("\n", "\n\n")
+        (HERE / "articles" / f"{article['id']}.md").write_text(page + "\n", encoding="utf-8")

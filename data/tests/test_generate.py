@@ -54,6 +54,7 @@ class SampleDataTest(unittest.TestCase):
         open_ids = {c["id"] for c in self.data["cases"] if c["escalated"]}
         self.assertEqual(len(documents), 140)
         self.assertFalse(open_ids & {d["id"] for d in documents})
+        self.assertNotIn(".example", str(documents))
         self.assertEqual(documents, generate.read("search_documents.json"))
 
 
