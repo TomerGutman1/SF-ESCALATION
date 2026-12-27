@@ -1,0 +1,62 @@
+{
+ "S-CASE-148": {
+  "file": "runs-haiku-rule2.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-148"
+ },
+ "S-CASE-158": {
+  "file": "runs-sonnet-5-6.json",
+  "model": "claude-sonnet-5-6",
+  "case": "CASE-158"
+ },
+ "S-CASE-111": {
+  "file": "runs-haiku-5-5.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-111"
+ },
+ "S-CASE-175": {
+  "file": "runs-new-1.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-175"
+ },
+ "S-CASE-162": {
+  "file": "runs-new-1.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-162"
+ },
+ "S-CASE-121": {
+  "file": "runs-haiku-rule2.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-121"
+ },
+ "S-CASE-170": {
+  "file": "runs-new-1.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-170"
+ },
+ "S-CASE-131": {
+  "file": "runs-haiku-5-5.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-131"
+ },
+ "S-CASE-119": {
+  "file": "runs-haiku-5-5.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-119"
+ },
+ "S-CASE-113": {
+  "file": "runs-haiku-rule2.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-113"
+ },
+ "S-CASE-152": {
+  "file": "runs-haiku-5-5.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-152"
+ },
+ "S-CASE-157": {
+  "file": "runs-haiku-rule2.json",
+  "model": "claude-haiku-5-5",
+  "case": "CASE-157"
+ }
+}
