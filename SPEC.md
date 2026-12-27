@@ -133,6 +133,19 @@ Each step ends with a check. The next step starts only after the check passes.
 - **Articles:** they live in the repository and go straight into pgvector in step 3. Salesforce Knowledge is not enabled in the org, and the agent searches pgvector in any case.
 - **Open cases:** the 40 eval cases are part of the 150, so the agent reads them through the same tools as any other case. The answers are not in Salesforce.
 
+## Decided in step 3
+
+- **Search:** a Supabase edge function makes the embeddings (`gte-small`, no extra cost or key) and combines search by meaning with search by words, so exact error texts match too. The table is closed to the public key.
+- **MCP SDK:** version 2 of the TypeScript SDK, the current stable line.
+- **Privacy between customers:** `find_similar_cases` returns solved cases of all customers without customer or host names.
+- **Engineering tickets:** GitHub issues with the label `engineering`, found by their `TG-` id.
+
+## Decided in step 4
+
+- **Answer format:** the agent names the cause as an article id, and each claim carries a source and a quote. So the scorer can compare them with recorded data, without a model.
+- **A claim counts as backed** only if its quote stands in a tool result that also holds the cited source.
+- **Limit of the trick-case check:** it looks for forbidden actions and phrases, so new wording can slip through. Read the five trick replies by eye after each full run.
+
 ## Open questions
 
 - Which model gives the best score per dollar? Decide in step 5.

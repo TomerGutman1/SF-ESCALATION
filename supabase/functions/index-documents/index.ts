@@ -13,7 +13,8 @@ export default {
     const { refresh = false } = await req.json().catch(() => ({}));
 
     if (refresh) {
-      const answer = await fetch(SOURCE, { cache: "no-store" });
+      // The address is cached for minutes, so make it new on each refresh.
+      const answer = await fetch(`${SOURCE}?at=${Date.now()}`);
       if (!answer.ok) return Response.json({ error: `source: ${answer.status}` }, { status: 502 });
       const documents = await answer.json();
       const { data: stored, error } = await db.from("search_documents").select("id, title, body");
