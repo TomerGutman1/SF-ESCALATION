@@ -2,7 +2,7 @@ import { useState } from "react";
 import { dateText, money, safeLink, sourceName, type Run } from "../lib/desk";
 
 /** The whole investigation on one page: conclusion first, then the evidence behind it. */
-export function Brief({ run }: { run: Run }) {
+export function Brief({ run, open = false }: { run: Run; open?: boolean }) {
   const { brief } = run;
   const facts = brief.facts ?? {};
   const caseLink = safeLink(facts.link);
@@ -62,14 +62,14 @@ export function Brief({ run }: { run: Run }) {
       </section>
 
       {facts.description && (
-        <details className="card">
+        <details className="card" open={open}>
           <summary>What the customer wrote</summary>
           <p className="text">{facts.description}</p>
           {caseLink && <a href={caseLink} target="_blank" rel="noreferrer">Open the case in Salesforce</a>}
         </details>
       )}
 
-      <details className="card">
+      <details className="card" open={open}>
         <summary>Evidence ({brief.claims.length})</summary>
         <ol className="claims">
           {brief.claims.map((claim, index) => {

@@ -1,0 +1,92 @@
+{
+ "times": {
+  "escalated": "2026-12-27T21:44:47Z",
+  "brief": "2026-12-27T21:45:16Z",
+  "decided": "2026-12-27T22:49:22Z",
+  "written": "2026-12-27T22:50:08Z"
+ },
+ "run": {
+  "id": "demo",
+  "case_number": "00001208",
+  "created_at": "2026-12-27T21:45:16Z",
+  "brief": {
+   "status": "cause_found",
+   "cause": "KB-012",
+   "explanation": "The sync engine cuts amounts to two decimals in version 4.7 and later, so the extra digits are lost in the target. The customer runs engine 4.7, and the source value 88.4275 arrived as 88.42, which is truncation rather than rounding, so it matches this defect. Known defect TG-412 is in progress with no confirmed release date, and the workaround is to sync amounts as text and convert them in the target.",
+   "claims": [
+    {
+     "text": "KB-012 says the engine cuts values to two decimals in version 4.7 and later, which causes the cent-level invoice differences.",
+     "quote": "The engine cuts values to two decimals in version 4.7 and later.",
+     "source": "https://github.com/TomerGutman1/SF-ESCALATION/blob/main/data/articles/KB-012.md"
+    },
+    {
+     "text": "The case shows source value 88.4275 arriving as 88.42, a truncation that matches the defect.",
+     "quote": "Source value 88.4275 arrived as 88.42.",
+     "source": "The case in Salesforce"
+    },
+    {
+     "text": "The customer runs engine version 4.7, which is an affected version.",
+     "quote": "The customer runs engine version 4.7.",
+     "source": "The case in Salesforce"
+    },
+    {
+     "text": "TG-412 tracks this defect and is in progress, owned by the Sync engine team.",
+     "quote": "\"status\": \"in progress\"",
+     "source": "https://github.com/TomerGutman1/SF-ESCALATION/issues/4"
+    },
+    {
+     "text": "The case has no response deadline set.",
+     "quote": "\"response_deadline\": null",
+     "source": "The case in Salesforce"
+    },
+    {
+     "text": "The open renewal behind this account is valued at 265000 USD and closes on 2027-04-15.",
+     "quote": "\"amount\": 265000",
+     "source": "The renewal in Salesforce"
+    }
+   ],
+   "missing": [],
+   "problems": [],
+   "reply": "Hello Camila,\n\nThank you for the detailed report. The differences you are seeing match a known defect in the sync engine: from version 4.7 onward, amounts with more than two decimals are cut to two decimals in the target system. For example, a source value of 88.4275 arrives as 88.42. Your engine version 4.7 is affected.\n\nThe fix is in progress under TG-412, but no release date is confirmed yet, so I cannot give you one.\n\nSince your month closes tomorrow, here is a workaround you can apply now: sync the amount fields as text and convert them to numbers in your target system. This keeps the full precision of the source values.\n\nIf you send us three to five invoices with the raw source amount next to the synced amount, we will confirm they all show this same truncation. We will also update you as soon as there is news on TG-412.\n\nBest regards,\nSupport",
+   "facts": {
+    "subject": "Invoice totals do not match after the sync",
+    "description": "Our finance team finds small differences between the invoices in our own system and the amounts after the sync. It is a few cents each time, but the month closes tomorrow.",
+    "status": "Working",
+    "priority": "High",
+    "account": {
+     "name": "Sundrel Telecom",
+     "service_level": "Platinum"
+    },
+    "contact": {
+     "name": "Camila Duarte"
+    },
+    "response_deadline": null,
+    "amount_at_stake": 265000,
+    "currency": "USD",
+    "next_renewal_date": "2027-04-15"
+   }
+  },
+  "actions": [
+   {
+    "id": "demo-1",
+    "place": 1,
+    "type": "add_comment",
+    "proposed_value": "Cause matches KB-012 and known defect TG-412 (in progress, no release date). Customer runs engine 4.7; source 88.4275 arrived as 88.42, which is truncation. Workaround: sync amounts as text and convert in the target. Month closes tomorrow. Suggest linking TG-412 to this case.",
+    "approved_value": "Cause matches KB-012 and known defect TG-412 (in progress, no release date). Customer runs engine 4.7; source 88.4275 arrived as 88.42, which is truncation. Workaround: sync amounts as text and convert in the target. Month closes tomorrow. Suggest linking TG-412 to this case.",
+    "reason": "Records the cause and the workaround on the case before the month close.",
+    "status": "applied",
+    "record_id": null
+   },
+   {
+    "id": "demo-2",
+    "place": 2,
+    "type": "create_task",
+    "proposed_value": "Confirm TG-412 status in the engineering tracker and send Camila the text-sync workaround before the month close tomorrow",
+    "approved_value": "Confirm TG-412 status in the engineering tracker and send Camila the text-sync workaround before the month close tomorrow",
+    "reason": "The month closes tomorrow and the case has no linked engineering ticket or response deadline.",
+    "status": "applied",
+    "record_id": null
+   }
+  ]
+ }
+}

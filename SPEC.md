@@ -188,6 +188,13 @@ The check passed on 2026-12-27. The owner escalated case 00001207 in Salesforce 
 - **Paused runs** are in the Postgres schema `checkpoints`. The agent signs in with the role `desk_agent`, which can use that schema and cannot read the approvals.
 - **Hosting:** Render, free plan. It sleeps after 15 minutes without a call, so the first case waits about a minute more. Render does not advise this plan for production.
 
+## Public demo
+
+https://tomergutman1.github.io/SF-ESCALATION/demo/ shows one finished run, case 00001208, to anyone: the brief, the evidence, the suggested changes and the decision.
+
+- **A saved copy, not a query.** `web/lib/demo.json` holds the run as it was, without Salesforce links, record ids and the contact's email address. The page loads no code that can reach the database, and a test on the built site checks this. The price is that a new case has to be copied by hand.
+- **The other pages stay behind the sign-in.**
+
 ## Traces
 
 Each try of a job is a trace in `public.spans`: a span for the try, each graph step, each model call and each tool call, with its time, cost and error. Approvers read them on the page `/runs/`, which names the call that made a run fail.

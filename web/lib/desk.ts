@@ -111,6 +111,7 @@ export function recordLink(caseLink: string | undefined, recordId: string | null
 
 export function sourceName(source: string, caseLink?: string): string {
   if (source === caseLink) return "This case";
+  if (source && !safeLink(source)) return source; // the public demo names a private record instead of linking it
   const article = source.match(/\/(KB-\d+)\.md$/);
   if (article) return `Article ${article[1]}`;
   if (source.includes("/issues/")) return "Engineering ticket";

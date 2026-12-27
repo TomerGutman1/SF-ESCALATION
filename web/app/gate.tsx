@@ -58,7 +58,8 @@ function SignIn() {
   return (
     <section className="card">
       <h1>Sign in</h1>
-      <p>You get a link by email. There is no password.</p>
+      <p>This desk is for approvers. You get a link by email. There is no password.</p>
+      <p>Only looking? <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/demo/`}>See a finished case</a>, no account needed.</p>
       <form onSubmit={send}>
         <label htmlFor="email">Email address</label>
         <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

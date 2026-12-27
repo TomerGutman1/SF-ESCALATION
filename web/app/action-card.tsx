@@ -39,6 +39,7 @@ export function ActionCard({ action, caseLink, decide }: Props) {
       <section className="card action" aria-label={title}>
         <h3>{title}</h3>
         <p className="text">{action.approved_value ?? action.proposed_value}</p>
+        <p className="small"><strong>Why:</strong> {action.reason}</p>
         <p className={`outcome ${action.status}`}>{STATUS_TEXT[action.status]}</p>
         {action.status === "applied" && link && <a href={link} target="_blank" rel="noreferrer">Open it in Salesforce</a>}
       </section>

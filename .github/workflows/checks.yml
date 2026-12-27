@@ -56,8 +56,8 @@ jobs:
         env:
           # The build needs an address, but calls nothing.
           NEXT_PUBLIC_SUPABASE_URL: https://desk.test
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: test
-        run: npm ci && npm test && npm run build
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test
+        run: npm ci && npm run build && npm test
   image:
     runs-on: ubuntu-latest
     steps:
