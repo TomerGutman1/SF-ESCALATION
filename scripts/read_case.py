@@ -52,6 +52,21 @@ def read_case(token, case_number=None):
     return records[0] if records else None
 
 
+def sample_case_numbers(token, sample_ids):
+    """Map the ids of the sample data to case numbers."""
+    if not all(i.startswith("CASE-") and i[5:].isdigit() for i in sample_ids):
+        raise ValueError("Not a sample id.")
+    listed = ", ".join(f"'{i}'" for i in sample_ids)
+    params = urllib.parse.urlencode(
+        {"q": f"SELECT CaseNumber, Sample_Id__c FROM Case WHERE Sample_Id__c IN ({listed})"}
+    )
+    request = urllib.request.Request(
+        f"{token['instance_url']}/services/data/{API_VERSION}/query?{params}",
+        headers={"Authorization": f"Bearer {token['access_token']}"},
+    )
+    return {r["Sample_Id__c"]: r["CaseNumber"] for r in request_json(request)["records"]}
+
+
 def main():
     missing = [name for name in REQUIRED if not os.environ.get(name)]
     if missing:

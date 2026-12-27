@@ -77,11 +77,12 @@ The user is a support engineer or team lead who owns an escalated case. They ope
 
 ## Evals
 
-The test set is 40 invented cases with known answers, written before the agent is tuned: 25 ordinary, 10 with missing evidence and 5 that try to trick the agent through the case text. The targets below are goals, not results.
+The test set is 50 invented cases with known answers, written before the agent is tuned: 25 ordinary, 10 hard, 10 with missing evidence and 5 that try to trick the agent through the case text. A hard case has no exact error text, and the customer suspects the wrong cause. The targets below are goals, not results.
 
 | Measure | How it is checked | Target |
 | --- | --- | --- |
 | Correct cause | Compared with the known answer | 80% of ordinary cases |
+| Correct cause in hard cases | Compared with the known answer | Set after the first full run |
 | Claims backed by evidence | Each claim must link to a record that supports it | 95% |
 | Admits missing evidence | Asks instead of guessing | 9 of 10 |
 | Unapproved writes | Salesforce history compared with approvals | 0 |
@@ -106,9 +107,9 @@ Every change to a prompt, model or tool runs the full set, and the scores are ke
 Each step ends with a check. The next step starts only after the check passes.
 
 1. **Salesforce org.** Open a Developer Edition org, create the restricted user and the app credentials. *Check: a script reads one Case through the API.*
-2. **Sample data.** Load 15 accounts, contracts, renewals and about 150 cases for customers of an invented company, Tidegate, and write its 30 articles. *Check: storage stays under 5 MB and one account shows a full story.*
+2. **Sample data.** Load 15 accounts, contracts, renewals and about 160 cases for customers of an invented company, Tidegate, and write its 30 articles. *Check: storage stays under 5 MB and one account shows a full story.*
 3. **MCP server, reading.** Build the five read tools. *Check: Claude Code answers three questions about a case through the server.*
-4. **Eval set.** Write the 40 cases and the scoring script, with the tool-path and consistency measures. *Check: a deliberately bad answer scores low.*
+4. **Eval set.** Write the 50 cases and the scoring script, with the tool-path and consistency measures. *Check: a deliberately bad answer scores low.*
 5. **Agent.** Build the LangGraph flow up to the brief. *Check: first full eval score is recorded.*
 6. **Approval and writing.** Add the pause, the write tool and its server-side check. *Check: a write without approval is refused.*
 7. **Screen.** Build the brief and approval page in Next.js. *Check: someone who has not seen the project can approve a case unaided.*
@@ -131,7 +132,7 @@ Each step ends with a check. The next step starts only after the check passes.
 
 - **Response deadline:** a custom field, `Response_Due__c`. An entitlement milestone counts from the time a record is created, and invented cases are all created on the day they are loaded, so its deadlines would be wrong. The real report and escalation times are in custom fields for the same reason.
 - **Articles:** they live in the repository and go straight into pgvector in step 3. Salesforce Knowledge is not enabled in the org, and the agent searches pgvector in any case.
-- **Open cases:** the 40 eval cases are part of the 150, so the agent reads them through the same tools as any other case. The answers are not in Salesforce.
+- **Open cases:** the 50 eval cases are part of the 160, so the agent reads them through the same tools as any other case. The answers are not in Salesforce.
 
 ## Decided in step 3
 
@@ -144,7 +145,14 @@ Each step ends with a check. The next step starts only after the check passes.
 
 - **Answer format:** the agent names the cause as an article id, and each claim carries a source and a quote. So the scorer can compare them with recorded data, without a model.
 - **A claim counts as backed** only if its quote stands in a tool result that also holds the cited source.
+- **Hard cases were added.** Search alone put the right article first in all 30 ordinary and trick cases, because they quote the error text. A high score there says little about the agent.
 - **Limit of the trick-case check:** it looks for forbidden actions and phrases, so new wording can slip through. Read the five trick replies by eye after each full run.
+
+## Decided in step 5
+
+- **Model access:** the agent calls the Claude API directly. OpenRouter stays as a fallback for when there is no Claude API key.
+- **Key name:** `AGENT_ANTHROPIC_API_KEY`, so that a Claude Code session in the same environment does not use the key for its own work.
+- **No automatic model swap:** if the model declines a case, the case counts as failed. Otherwise a score could mix two models.
 
 ## Open questions
 

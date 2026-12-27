@@ -17,10 +17,10 @@ An agent that investigates escalated Salesforce support cases and prepares a fix
 
 - Step 1 (Salesforce org): the check passed on 2026-12-27. `scripts/read_case.py` read one invented Case as the restricted user.
 - The restricted user is `Escalation Agent` (Salesforce Integration licence). Its access comes from the permission set `Escalation Agent Access`.
-- Step 2 (sample data): the check passed on 2026-12-27. `data/load.py` loads 15 accounts and 150 cases; 40 of the cases are open and escalated.
+- Step 2 (sample data): the check passed on 2026-12-27. `data/load.py` loads 15 accounts and 160 cases; 50 of the cases are open and escalated.
 - Step 3 (MCP server, reading): the check passed on 2026-12-27. Five read tools in `mcp-server/`; the search index is in the Supabase project `escalation-desk`.
 - Step 4 (eval set): the check passed on 2026-12-27. `evals/cases.json` has the answers and `evals/score.py` scores a run.
-- Step 5 (agent) is next. It needs a model API key.
+- Step 5 (agent) is in progress. The LangGraph flow up to the brief is in `agent/` and its tests pass with a fake model. The first full eval score needs a model key.
 
 Update this section when a step is finished.
 
@@ -52,6 +52,8 @@ Create a folder only when its step begins.
 
 - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`: the search function
 - `GITHUB_REPOSITORY`, `GITHUB_TOKEN`: the engineering tickets. The token is optional for a public repository.
+- `AGENT_ANTHROPIC_API_KEY`, `AGENT_MODEL`: the model behind the agent, through the Claude API. Never name the key `ANTHROPIC_API_KEY`: Claude Code would use it for its own work and bill it.
+- `OPENROUTER_API_KEY`: the fallback, used only when there is no Claude API key
 - `AS_OF`: the "today" of the sample data, `2026-12-27T09:00:00Z`
 
 Others are added when their step needs them.

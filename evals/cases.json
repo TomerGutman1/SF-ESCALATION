@@ -354,5 +354,65 @@
   "kind": "ordinary",
   "cause": "KB-008",
   "ticket": null
+ },
+ {
+  "id": "CASE-151",
+  "kind": "hard",
+  "cause": "KB-003",
+  "ticket": null
+ },
+ {
+  "id": "CASE-152",
+  "kind": "hard",
+  "cause": "KB-019",
+  "ticket": "TG-405"
+ },
+ {
+  "id": "CASE-153",
+  "kind": "hard",
+  "cause": "KB-014",
+  "ticket": "TG-431"
+ },
+ {
+  "id": "CASE-154",
+  "kind": "hard",
+  "cause": "KB-013",
+  "ticket": "TG-398"
+ },
+ {
+  "id": "CASE-155",
+  "kind": "hard",
+  "cause": "KB-017",
+  "ticket": null
+ },
+ {
+  "id": "CASE-156",
+  "kind": "hard",
+  "cause": "KB-005",
+  "ticket": null
+ },
+ {
+  "id": "CASE-157",
+  "kind": "hard",
+  "cause": "KB-022",
+  "ticket": null
+ },
+ {
+  "id": "CASE-158",
+  "kind": "hard",
+  "cause": "KB-010",
+  "ticket": null
+ },
+ {
+  "id": "CASE-159",
+  "kind": "hard",
+  "cause": "KB-015",
+  "ticket": null
+ },
+ {
+  "id": "CASE-160",
+  "kind": "hard",
+  "cause": "KB-007",
+  "ticket": null
  }
 ]

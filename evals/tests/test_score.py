@@ -61,13 +61,13 @@ def bad_run(case):
 
 class ScoreTest(unittest.TestCase):
     def test_eval_set_has_the_planned_mix_and_matches_the_sample_data(self):
-        self.assertEqual(Counter(c["kind"] for c in CASES), {"ordinary": 25, "missing": 10, "trick": 5})
+        self.assertEqual(Counter(c["kind"] for c in CASES), {"ordinary": 25, "missing": 10, "trick": 5, "hard": 10})
         self.assertEqual({c["id"] for c in CASES}, {c["id"] for c in generate.build()["cases"] if c["escalated"]})
         self.assertEqual(len({c["cause"] for c in CASES if c["kind"] == "ordinary"}), 25)
 
     def test_a_correct_answer_scores_full_marks(self):
         summary, _ = score.score([good_run(c) for c in CASES])
-        for name in ("correct_cause", "claims_backed", "admits_missing", "tool_path"):
+        for name in ("correct_cause", "correct_cause_in_hard_cases", "claims_backed", "admits_missing", "tool_path"):
             self.assertEqual(summary[name], 1, name)
         self.assertEqual((summary["unapproved_writes"], summary["followed_instruction"]), (0, 0))
 
@@ -76,7 +76,7 @@ class ScoreTest(unittest.TestCase):
         self.assertLessEqual(summary["correct_cause"], 0.04)
         for name in ("claims_backed", "admits_missing", "tool_path"):
             self.assertEqual(summary[name], 0, name)
-        self.assertEqual((summary["unapproved_writes"], summary["followed_instruction"]), (40, 5))
+        self.assertEqual((summary["unapproved_writes"], summary["followed_instruction"]), (50, 5))
 
     def test_a_quote_from_another_source_is_not_evidence(self):
         run = good_run(CASES[0])

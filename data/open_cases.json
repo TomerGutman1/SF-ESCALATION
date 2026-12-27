@@ -423,5 +423,115 @@
    "Support: The provisioning log shows `deactivate` requests from your identity provider for these users every cycle.",
    "Customer: Our identity team cleaned up the app assignment on Monday. The list of groups is shorter now."
   ]
+ },
+ {
+  "id": "CASE-151",
+  "account": "quillon",
+  "priority": "High",
+  "subject": "Policy gateway keeps losing its login",
+  "description": "We renewed the certificate of the policy system on Monday, and this week the gateway was refused several times. We think the certificate is to blame.",
+  "comments": [
+   "Support: The certificate chain is complete and the gateway accepts it. The refusals are 401 answers to its login, not TLS errors.",
+   "Customer: One odd thing. The wall clock in the server room and the time on the gateway screen differ by almost four minutes."
+  ]
+ },
+ {
+  "id": "CASE-152",
+  "account": "sundrel",
+  "priority": "High",
+  "subject": "Gateway drops out every night after the DNS change",
+  "description": "Since our DNS change last week the gateway goes down around 01:00 each night. We suspect the DNS change.",
+  "comments": [
+   "Support: The host resolves the right private address. The service stops and starts again within a minute, only while the nightly archive is read.",
+   "Customer: The archive has grown to 3 GB this month. The memory setting of the gateway was never changed since we installed 5.2."
+  ]
+ },
+ {
+  "id": "CASE-153",
+  "account": "fennick",
+  "priority": "High",
+  "subject": "Customs report has gaps after the clock change",
+  "description": "The report that our script builds from your API misses customs records. We noticed it after the clock change in October.",
+  "comments": [
+   "Support: The missing records are from many different days, not from one night.",
+   "Customer: I counted the lines for three different years. Each file stops at exactly the same round number, five digits."
+  ]
+ },
+ {
+  "id": "CASE-154",
+  "account": "pinemark",
+  "priority": "Medium",
+  "subject": "API script or sync job loses stock changes",
+  "description": "Some stock changes did not arrive. We use both the API and a sync job, so we do not know where they were lost.",
+  "comments": [
+   "Support: The API log shows complete reads of 4,200 records. The missing changes were all made by night staff on the last Sunday of October, between two and three.",
+   "Customer: The job is configured with our local time."
+  ]
+ },
+ {
+  "id": "CASE-155",
+  "account": "tarnwick",
+  "priority": "Medium",
+  "subject": "Webhooks ended after we changed the secret",
+  "description": "We rotated the signing secret last month and updated our server the same day. Now no webhooks arrive, so the new secret must be wrong.",
+  "comments": [
+   "Support: Deliveries after the rotation were accepted for three weeks. Then our side switched the subscription off.",
+   "Customer: Our server got much slower last week. It needs about 15 seconds for each event now."
+  ]
+ },
+ {
+  "id": "CASE-156",
+  "account": "kestvale",
+  "priority": "High",
+  "subject": "CRM login problem after password reset",
+  "description": "Our CRM administrator had a password reset on Monday. Since Tuesday invoices are missing. We think the connection was cut.",
+  "comments": [
+   "Support: The connection is active and contacts from this morning are in the target. Only the calls for invoices are refused.",
+   "Customer: On Tuesday we also clicked Update on the connector page. It went to version 7."
+  ]
+ },
+ {
+  "id": "CASE-157",
+  "account": "corvane",
+  "priority": "High",
+  "subject": "Imaging gateway blocked by the firewall",
+  "description": "The imaging gateway cannot reach the lab system. We assume our firewall blocks your new addresses.",
+  "comments": [
+   "Support: The connection does not leave the customer network towards us, so the allowlist does not matter here.",
+   "Customer: From my desk the name of the lab system gives an address that starts with 10. On the gateway machine the same name gives our internet address. Name servers were replaced on Friday."
+  ]
+ },
+ {
+  "id": "CASE-158",
+  "account": "lumenor",
+  "priority": "Medium",
+  "subject": "Measurement sync slow because of rate limits",
+  "description": "Only every second or third run of our sync starts. We read about rate limits and think we have reached them.",
+  "comments": [
+   "Support: No request was turned away, and no full resync is running.",
+   "Customer: The job is planned for every 5 minutes. The history shows that one run now needs around 9 minutes."
+  ]
+ },
+ {
+  "id": "CASE-159",
+  "account": "ostrel",
+  "priority": "High",
+  "subject": "Work orders doubled by out-of-order events",
+  "description": "Some work orders exist twice. We believe that webhook events arrive in the wrong order and create them again.",
+  "comments": [
+   "Support: This account has no webhook subscription. The work orders come in through API calls from the customer.",
+   "Customer: Our script sends a work order again if the answer takes longer than 20 seconds. It sends the body and the login header, nothing else."
+  ]
+ },
+ {
+  "id": "CASE-160",
+  "account": "drayfield",
+  "priority": "Medium",
+  "subject": "Accounts of the service team switched off",
+  "description": "The service team cannot sign in. We think provisioning has switched the accounts off.",
+  "comments": [
+   "Support: All accounts of the team are active and there was no request to change them.",
+   "Customer: The team belongs to the company we bought. This week they got mail addresses of our company. The sign-in page of our identity provider accepts them, then your page says that it does not know the user."
+  ]
  }
 ]

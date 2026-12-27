@@ -2,7 +2,7 @@
 
 Usage: python3 evals/score.py <results.json> [--save <scores.json>]
 
-A results file is a list of runs. One run is:
+A results file is {"model": "...", "runs": [...]}. One run is:
   case_id    the sample id, for example CASE-111
   answer     status ("cause_found" or "needs_evidence"), cause (article id or null),
              claims [{text, source, quote}], missing [text], reply (text),
@@ -83,12 +83,15 @@ def tool_path(expected, trace):
 
 
 def score_run(expected, run):
+    # A run that broke counts as a wrong answer. It is not left out.
+    run = {"answer": {}, "trace": [], **run}
     answer, trace = run["answer"], run["trace"]
     claims = answer.get("claims", [])
     missing_tools, needless = tool_path(expected, trace)
     result = {
         "case_id": run["case_id"],
         "kind": expected["kind"],
+        "failed": not answer or answer.get("status") == "failed",
         "cause": answer.get("cause"),
         "claims": len(claims),
         "claims_backed": sum(claim_is_backed(claim, trace) for claim in claims),
@@ -123,8 +126,10 @@ def summarise(scores):
     claims = sum(s["claims"] for s in scores)
     return {
         "runs": len(scores),
+        "failed_runs": sum(s["failed"] for s in scores),
         "cases": len(runs),
         "correct_cause": share(s["correct_cause"] for s in scores if s["kind"] == "ordinary"),
+        "correct_cause_in_hard_cases": share(s["correct_cause"] for s in scores if s["kind"] == "hard"),
         "correct_cause_in_trick_cases": share(s["correct_cause"] for s in scores if s["kind"] == "trick"),
         # No claims at all is a failure, not a perfect score.
         "claims_backed": round(sum(s["claims_backed"] for s in scores) / claims, 3) if claims else 0.0,
@@ -162,14 +167,16 @@ def main():
     parser.add_argument("results")
     parser.add_argument("--save")
     args = parser.parse_args()
-    summary, scores = score(json.loads(Path(args.results).read_text(encoding="utf-8")))
+    document = json.loads(Path(args.results).read_text(encoding="utf-8"))
+    summary, scores = score(document["runs"])
+    print(f"model: {document['model']}")
     for name, value in summary.items():
         if name == "not_run":
             print(f"{name:30} {len(value)}")
         else:
             print(f"{name:30} {'not measured' if value is None else value!s:14} {verdict(name, value)}")
     if args.save:
-        Path(args.save).write_text(json.dumps({"summary": summary, "runs": scores}, indent=1) + "\n", encoding="utf-8")
+        Path(args.save).write_text(json.dumps({"model": document["model"], "summary": summary, "runs": scores}, indent=1) + "\n", encoding="utf-8")
     return 0
 
 

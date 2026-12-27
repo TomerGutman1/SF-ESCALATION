@@ -14,7 +14,7 @@ class SampleDataTest(unittest.TestCase):
 
     def test_counts_match_the_plan(self):
         self.assertEqual(len(self.data["accounts"]), 15)
-        self.assertEqual(len(self.data["cases"]), 150)
+        self.assertEqual(len(self.data["cases"]), 160)
         self.assertEqual(len(self.data["articles"]), 30)
 
     def test_same_records_every_time(self):
