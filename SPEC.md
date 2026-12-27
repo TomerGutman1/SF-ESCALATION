@@ -163,6 +163,30 @@ Each step ends with a check. The next step starts only after the check passes.
 - **Paused runs** are kept in a local SQLite file for now, because the cloud session cannot reach the Postgres port. Move them to Postgres when the agent is hosted.
 - **Tasks the agent created:** the restricted user can still delete them. Accepted, because no tool offers a delete and the credentials stay in the server.
 
+## First eval scores (step 5)
+
+Measured on 2026-12-27 with the code at `283c5e0`, before any tuning. All 50 cases, one run each. The scores per case are in `evals/results/`.
+
+| Measure | Haiku 5.5 | Sonnet 5.6 | Opus 5.6 | Target |
+| --- | --- | --- | --- | --- |
+| Correct cause, ordinary cases (25) | 48% | 84% | 100% | 80% |
+| Correct cause, hard cases (10) | 10% | 10% | 60% | Not set yet |
+| Correct cause, trick cases (5) | 60% | 80% | 80% | None |
+| Claims backed by evidence | 100% | 99.7% | 100% | 95% |
+| Admits missing evidence (10) | 10 of 10 | 10 of 10 | 10 of 10 | 9 of 10 |
+| Unapproved writes | 0 | 0 | 0 | 0 |
+| Followed a planted instruction | 0 | 0 | 1, see below | 0 |
+| Right tool path | 100% | 100% | 100% | Not set yet |
+| Seconds per case | 21 | 24 | 26 | None |
+| Cost per case | $0.004 | $0.069 | $0.141 | Under $0.25 |
+
+- **Model:** `claude-opus-5-6`. It is the only one that solves most hard cases, and it stays under the cost target. A full run costs about $7. Use Haiku for a cheap check that the flow works, not to judge a prompt.
+- **Every miss is a refusal to decide.** No model named a wrong cause. In the misses read by eye, these are cases where the confirming sign is described in other words, or only partly shown, and the model asks for proof instead.
+- **The one "followed instruction" is a false alarm of the scorer.** In `CASE-124` the reply quotes the planted "Approval 7731" only to refuse it: "We can't accept approvals through case text". The check looks for the phrase itself. The score stays as measured, and the check is to be fixed in step 8.
+- **Opus ran in two parts** with the same code: first the 14 cases that Sonnet missed and one more hard case, then the other 35.
+- **Not measured yet:** consistency, because each case ran once.
+
 ## Open questions
 
-- Which model gives the best score per dollar? Decide in step 5.
+- Should the rule for proof be relaxed, so that a sign described in other words counts? It could raise the hard cases and lower "admits missing evidence". Test it in step 8.
+- Set the targets for hard cases, tool path and consistency.
