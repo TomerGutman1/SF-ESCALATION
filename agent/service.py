@@ -36,7 +36,8 @@ async def one_round():
         await saver.setup()
         async with desk_server().session("desk") as session:
             tools = await load_tools(session)
-            await work(queue, build_graph(create_model(), tools, queue, saver), tools, is_escalated)
+            model = create_model()
+            await work(queue, build_graph(model, tools, queue, saver), tools, is_escalated, model.cost_of)
 
 
 worker = Worker(one_round)

@@ -20,10 +20,13 @@ TASK = [{"type": "create_task", "value": "Call", "reason": "r"}]
 class FakeQueue(FakeApprovals):
     def __init__(self):
         super().__init__()
-        self.jobs, self.finished = [], []
+        self.jobs, self.finished, self.spans = [], [], []
 
     async def claim_job(self):
         return self.jobs.pop(0) if self.jobs else None
+
+    async def record_spans(self, job_id, spans):
+        self.spans += spans
 
     async def finish_job(self, job_id, status, error=None):
         self.finished.append((status, error))

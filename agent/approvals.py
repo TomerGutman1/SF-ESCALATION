@@ -23,5 +23,8 @@ class Approvals:
     async def claim_job(self):
         return await self.call("claim_job")
 
+    async def record_spans(self, job_id, spans):
+        return await self.call("record_spans", p_job=job_id, p_spans=spans)
+
     async def finish_job(self, job_id, status, error=None):
         return await self.call("finish_job", p_job=job_id, p_status=status, p_error=error)
