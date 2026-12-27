@@ -81,6 +81,7 @@ async def main():
     parser.add_argument("--start")
     parser.add_argument("--resume")
     parser.add_argument("--evals", action="store_true")
+    parser.add_argument("--cases", default=ROOT / "evals/cases.json", help="the eval set to run")
     parser.add_argument("--only", help="comma separated sample ids")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--out", default="runs.json")
@@ -102,7 +103,7 @@ async def main():
             print(json.dumps(await investigate(graph, args.case), indent=1, ensure_ascii=False))
             return
 
-        ids = [case["id"] for case in json.loads((ROOT / "evals/cases.json").read_text(encoding="utf-8"))]
+        ids = [case["id"] for case in json.loads(Path(args.cases).read_text(encoding="utf-8"))]
         if args.only:
             ids = [i for i in ids if i in args.only.split(",")]
         numbers = case_numbers(ids)

@@ -17,13 +17,13 @@ An agent that investigates escalated Salesforce support cases and prepares a fix
 
 - Step 1 (Salesforce org): the check passed on 2026-12-27. `scripts/read_case.py` read one invented Case as the restricted user.
 - The restricted user is `Escalation Agent` (Salesforce Integration licence). Its access comes from the permission set `Escalation Agent Access`.
-- Step 2 (sample data): the check passed on 2026-12-27. `data/load.py` loads 15 accounts and 160 cases; 50 of the cases are open and escalated.
+- Step 2 (sample data): the check passed on 2026-12-27. `data/load.py` loads 15 accounts and 180 cases; 70 of the cases are open and escalated.
 - Step 3 (MCP server, reading): the check passed on 2026-12-27. Five read tools and one write tool in `mcp-server/`; the search index is in the Supabase project `escalation-desk`.
 - Step 4 (eval set): the check passed on 2026-12-27. `evals/cases.json` has the answers and `evals/score.py` scores a run.
 - Step 5 (agent): the check passed on 2026-12-27. The first full eval scores of three models are in `SPEC.md` and `evals/results/`. The model is `claude-haiku-5-5`.
 - Step 6 (approval and writing): the check passed on 2026-12-27. A write without approval is refused by the real server, database and org.
 - Step 7 (screen): live at https://tomergutman1.github.io/SF-ESCALATION/. The owner approved the first action there on 2026-12-27, and exactly that task was written to Salesforce. The check itself, a person who has not seen the project, is still open.
-- Step 8 (measure and improve) is in progress. The proof rule was changed and measured with Haiku, 3 runs. Still open: new cases that were not used for tuning, the judge model and its ratings by a person, and timing 10 cases by hand.
+- Step 8 (measure and improve) is in progress. The proof rule was changed and measured with Haiku, 3 runs. 20 new cases in `evals/new_cases.json` confirm it; never tune on them. Still open: the judge model and its ratings by a person, and timing 10 cases by hand.
 
 Update this section when a step is finished.
 

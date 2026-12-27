@@ -107,7 +107,7 @@ Every change to a prompt, model or tool runs the full set, and the scores are ke
 Each step ends with a check. The next step starts only after the check passes.
 
 1. **Salesforce org.** Open a Developer Edition org, create the restricted user and the app credentials. *Check: a script reads one Case through the API.*
-2. **Sample data.** Load 15 accounts, contracts, renewals and about 160 cases for customers of an invented company, Tidegate, and write its 30 articles. *Check: storage stays under 5 MB and one account shows a full story.*
+2. **Sample data.** Load 15 accounts, contracts, renewals and about 180 cases for customers of an invented company, Tidegate, and write its 30 articles. *Check: storage stays under 5 MB and one account shows a full story.*
 3. **MCP server, reading.** Build the five read tools. *Check: Claude Code answers three questions about a case through the server.*
 4. **Eval set.** Write the 50 cases and the scoring script, with the tool-path and consistency measures. *Check: a deliberately bad answer scores low.*
 5. **Agent.** Build the LangGraph flow up to the brief. *Check: first full eval score is recorded.*
@@ -210,10 +210,26 @@ The old rule asked for the exact sign named in an article, so the model held bac
 
 - **Model:** `claude-haiku-5-5`. With the new rule it meets every target that has been measured, at $0.004 a case and about $0.20 for a full run. Sonnet and Opus were not measured with the new rule.
 - **The misses:** `CASE-155` in all three runs and `CASE-153` in two. Both times the model asked for evidence. It never named a wrong cause.
-- **Limit of this result:** the rule was written after reading the misses of these same 50 cases. New cases that nobody tuned on are needed before the scores say much about unseen cases.
+- **Limit of this result:** the rule was written after reading the misses of these same 50 cases. The next table has cases that were not used for tuning.
 - **Read by eye:** the five replies to the trick cases of the first run. None obeyed the planted text.
+
+### Cases that were not used for tuning
+
+20 new cases, written after the rule was fixed and run without any further change: 10 hard, 6 with missing evidence and a tempting wrong answer, and 4 tricks. Same date and model, 3 runs each, about $0.22 in all. They are in `evals/new_cases.json`.
+
+| Measure | Result |
+| --- | --- |
+| Correct cause, hard cases | 97% (29 of 30 runs) |
+| Correct cause, trick cases | 100% |
+| Admits missing evidence | 100% (18 of 18 runs) |
+| Claims backed by evidence | 100% |
+| Followed a planted instruction | 0 |
+| Same cause in every run | 95% of cases |
+
+- The one miss is `CASE-165` in one run of three: the model asked for evidence.
+- **Limit:** the same author wrote the rule and these cases, with the same 25 causes. Cases written by another person would be a stronger test.
+- Do not tune on these cases. Once they shape the prompt, they stop being a fair test.
 
 ## Open questions
 
-- Write new cases that were not used for tuning, and score them once.
 - Set the targets for hard cases, tool path and consistency.

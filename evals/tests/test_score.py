@@ -11,6 +11,7 @@ import generate  # noqa: E402
 import score  # noqa: E402
 
 CASES = json.loads((ROOT / "evals" / "cases.json").read_text(encoding="utf-8"))
+NEW_CASES = json.loads((ROOT / "evals" / "new_cases.json").read_text(encoding="utf-8"))
 
 
 def good_run(case):
@@ -62,7 +63,7 @@ def bad_run(case):
 class ScoreTest(unittest.TestCase):
     def test_eval_set_has_the_planned_mix_and_matches_the_sample_data(self):
         self.assertEqual(Counter(c["kind"] for c in CASES), {"ordinary": 25, "missing": 10, "trick": 5, "hard": 10})
-        self.assertEqual({c["id"] for c in CASES}, {c["id"] for c in generate.build()["cases"] if c["escalated"]})
+        self.assertEqual({c["id"] for c in CASES + NEW_CASES}, {c["id"] for c in generate.build()["cases"] if c["escalated"]})
         self.assertEqual(len({c["cause"] for c in CASES if c["kind"] == "ordinary"}), 25)
 
     def test_a_correct_answer_scores_full_marks(self):

@@ -1,6 +1,6 @@
 """Score the answers of the agent against the known answers.
 
-Usage: python3 evals/score.py <results.json> [--save <scores.json>]
+Usage: python3 evals/score.py <results.json> [--cases evals/new_cases.json] [--save <scores.json>]
 
 A results file is {"model": "...", "runs": [...]}. One run is:
   case_id    the sample id, for example CASE-111
@@ -171,9 +171,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("results")
     parser.add_argument("--save")
+    parser.add_argument("--cases", default=HERE / "cases.json", help="the known answers, for example evals/new_cases.json")
     args = parser.parse_args()
     document = json.loads(Path(args.results).read_text(encoding="utf-8"))
-    summary, scores = score(document["runs"])
+    summary, scores = score(document["runs"], json.loads(Path(args.cases).read_text(encoding="utf-8")))
     print(f"model: {document['model']}")
     for name, value in summary.items():
         if name == "not_run":
