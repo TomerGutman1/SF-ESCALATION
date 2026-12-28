@@ -203,6 +203,15 @@ Each try of a job is a trace in `public.spans`: a span for the try, each graph s
 - **Standard names:** the attributes follow the [OpenTelemetry conventions for generative AI](https://github.com/open-telemetry/semantic-conventions-genai), read on 2026-12-27, so that an export to a tracing tool stays possible. No export is built or tested. The conventions are still in development and have no name for cost, so cost is a column.
 - **Limits:** a tool result is cut at 1,000 characters. A trace that cannot be stored is logged and does not stop the run.
 
+## Metrics
+
+The page `/metrics/` shows approvers the escalations handled, the time to brief, the cost per case, and the changes approved without edits, edited and rejected.
+
+- **Every number comes from stored rows.** The view `public.job_metrics` has one row for each run, built from `jobs`, `runs`, `actions` and `spans`. The page adds the rows up and lists them under the numbers, so nothing is stored twice.
+- **Test runs are apart.** `jobs.test_note` says what a run tested. All the runs so far are tests, so the group "Normal use" is empty.
+- **Empty means not measured.** A run without a stored cost does not count as zero. Cases 00001207 and 00001208 were investigated before traces existed, so their cost is unknown.
+- **Limits:** three runs are too few to say how the agent performs. The eval scores below answer that. A person marks a test by hand in the database.
+
 ## Checks on every change
 
 `.github/workflows/checks.yml` runs on each push to `main` and each pull request, with no model and no secret: the database rules on an empty PostgreSQL, the agent, a paused run that continues after a restart, the scoring, the MCP server with its approval check, the event signature, the screen, and the build of the container.
